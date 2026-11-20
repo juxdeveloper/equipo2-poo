@@ -1,0 +1,17 @@
+ALGORITMO AtenderPedido (atender)
+ENTRADA: pedido (instancia de Pedido con su número identificador)
+SALIDA: Ninguna (imprime la confirmación en consola y actualiza pedidosAtendidos)
+
+INICIO (ejecución sincronizada sobre el monitor del restaurante)
+    1. Recibir el pedido que solicita atención.
+    2. MIENTRAS el número del pedido sea distinto de (pedidosAtendidos + 1) HACER:
+        2.1 Esperar una notificación en el monitor del restaurante.
+        2.2 SI el hilo fue interrumpido durante la espera ENTONCES:
+            2.2.1 Restaurar el estado de interrupción del hilo actual.
+            2.2.2 Finalizar la atención del pedido.
+        FIN SI
+    FIN MIENTRAS
+    3. Mostrar en consola el mensaje de pedido preparado y entregado con su número.
+    4. Incrementar en 1 el contador pedidosAtendidos.
+    5. Notificar a todos los hilos en espera sobre el cambio de turno.
+FIN

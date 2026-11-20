@@ -1,0 +1,8 @@
+ALGORITMO EjecutarPedido (run)
+ENTRADA: Ninguna (utiliza la referencia al restaurante y el número propio del pedido)
+SALIDA: Ninguna (delega la atención sincronizada al restaurante)
+
+INICIO
+    1. Obtener la referencia al restaurante asignado y la instancia del pedido actual.
+    2. Solicitar al restaurante la atención sincronizada del pedido actual (atender).
+FIN
