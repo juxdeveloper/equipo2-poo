@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxGraphModel grid="1" gridSize="10" page="0" background="#FFFFFF">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" value="DIAGRAMA DE CLASES UML GLOBAL&lt;br&gt;Práctica 12-13 (Hilos)" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=none;align=left;" vertex="1" parent="1">
+      <mxGeometry x="40" y="15" width="660" height="65" as="geometry" />
+    </mxCell>
+    <mxCell id="runnable" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;" vertex="1" parent="1">
+      <mxGeometry x="180" y="100" width="380" height="160" as="geometry" />
+    </mxCell>
+    <mxCell id="runnable_h" value="«interface»&lt;br&gt;Runnable" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#E1D5E7;strokeColor=#9673A6;verticalAlign=middle;" vertex="1" parent="runnable">
+      <mxGeometry x="0" y="0" width="380" height="68" as="geometry" />
+    </mxCell>
+    <mxCell id="runnable_a" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;align=left;spacingLeft=14;spacingRight=14;verticalAlign=middle;" vertex="1" parent="runnable">
+      <mxGeometry x="0" y="68" width="380" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="runnable_o" value="&lt;i&gt;+ run(): void&lt;/i&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;align=left;spacingLeft=14;spacingRight=14;verticalAlign=middle;" vertex="1" parent="runnable">
+      <mxGeometry x="0" y="108" width="380" height="52" as="geometry" />
+    </mxCell>
+    <mxCell id="pedido" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="40" y="370" width="660" height="252" as="geometry" />
+    </mxCell>
+    <mxCell id="pedido_h" value="Pedido" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;verticalAlign=middle;" vertex="1" parent="pedido">
+      <mxGeometry x="0" y="0" width="660" height="50" as="geometry" />
+    </mxCell>
+    <mxCell id="pedido_a" value="- numero: int {readOnly}&lt;br&gt;- restaurante: Restaurante {readOnly}" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;spacingLeft=14;spacingRight=14;verticalAlign=middle;" vertex="1" parent="pedido">
+      <mxGeometry x="0" y="50" width="660" height="82" as="geometry" />
+    </mxCell>
+    <mxCell id="pedido_o" value="+ Pedido(numero: int, restaurante: Restaurante)&lt;br&gt;+ getNumero(): int&lt;br&gt;+ run(): void" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;spacingLeft=14;spacingRight=14;verticalAlign=middle;" vertex="1" parent="pedido">
+      <mxGeometry x="0" y="132" width="660" height="120" as="geometry" />
+    </mxCell>
+    <mxCell id="restaurante" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#82B366;" vertex="1" parent="1">
+      <mxGeometry x="100" y="752" width="540" height="254" as="geometry" />
+    </mxCell>
+    <mxCell id="restaurante_h" value="Restaurante" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#D5E8D4;strokeColor=#82B366;verticalAlign=middle;" vertex="1" parent="restaurante">
+      <mxGeometry x="0" y="0" width="540" height="50" as="geometry" />
+    </mxCell>
+    <mxCell id="restaurante_a" value="- pedidosAtendidos: int" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#82B366;align=left;spacingLeft=14;spacingRight=14;verticalAlign=middle;" vertex="1" parent="restaurante">
+      <mxGeometry x="0" y="50" width="540" height="56" as="geometry" />
+    </mxCell>
+    <mxCell id="restaurante_o" value="+ Restaurante()&lt;br&gt;+ atender(pedido: Pedido): void&lt;br&gt;+ getPedidosAtendidos(): int&lt;br&gt;&lt;u&gt;+ main(args: String[]): void&lt;/u&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#82B366;align=left;spacingLeft=14;spacingRight=14;verticalAlign=middle;" vertex="1" parent="restaurante">
+      <mxGeometry x="0" y="106" width="540" height="148" as="geometry" />
+    </mxCell>
+    <mxCell id="real_pedido_runnable" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;strokeWidth=2;rounded=0;strokeColor=#263445;edgeStyle=orthogonalEdgeStyle;curved=0;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=block;endFill=0;endSize=16;exitX=0.5;exitY=0;entryX=0.5;entryY=1;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1" source="pedido" target="runnable">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="assoc_pedido_restaurante" value="restaurante" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;strokeWidth=2;rounded=0;strokeColor=#263445;edgeStyle=orthogonalEdgeStyle;curved=0;labelBackgroundColor=#FFFFFF;dashed=0;endArrow=open;endFill=0;endSize=14;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1" source="pedido" target="restaurante">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="78" y="0" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="mult_ped" value="0..*" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;fontStyle=1;strokeWidth=2;rounded=0;text;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="315" y="632" width="46" height="32" as="geometry" />
+    </mxCell>
+    <mxCell id="mult_rest" value="1" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;fontStyle=1;strokeWidth=2;rounded=0;text;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="320" y="710" width="36" height="32" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>

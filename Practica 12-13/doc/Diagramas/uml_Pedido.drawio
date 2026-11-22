@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxGraphModel grid="1" gridSize="10" page="0" background="#FFFFFF">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" value="DIAGRAMA DE CLASE UML — Pedido" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=none;align=left;" vertex="1" parent="1">
+      <mxGeometry x="40" y="20" width="500" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="pedido" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="40" y="90" width="450" height="206" as="geometry" />
+    </mxCell>
+    <mxCell id="pedido_h" value="Pedido" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=18;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;verticalAlign=middle;" vertex="1" parent="pedido">
+      <mxGeometry x="0" y="0" width="450" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="pedido_a" value="- numero: int {readOnly}&lt;br&gt;- restaurante: Restaurante {readOnly}" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;spacingLeft=12;spacingRight=12;verticalAlign=middle;" vertex="1" parent="pedido">
+      <mxGeometry x="0" y="44" width="450" height="66" as="geometry" />
+    </mxCell>
+    <mxCell id="pedido_o" value="+ Pedido(numero: int, restaurante: Restaurante)&lt;br&gt;+ getNumero(): int&lt;br&gt;+ run(): void" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;spacingLeft=12;spacingRight=12;verticalAlign=middle;" vertex="1" parent="pedido">
+      <mxGeometry x="0" y="110" width="450" height="96" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>
