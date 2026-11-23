@@ -1,0 +1,182 @@
+\documentclass[letterpaper,12pt,oneside]{article}
+\usepackage[top=1in,bottom=1in,left=1.25in,right=1.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern,microtype,graphicx,caption,pdfpages}
+\usepackage{amsmath,amssymb,booktabs,tabularx,longtable,xcolor,adjustbox}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\numberwithin{figure}{section}
+\newcommand{\figura}[3]{%
+  \begin{figure}[htbp]
+    \centering
+    \IfFileExists{#1}{%
+      \includegraphics[width=\linewidth,height=.78\textheight,keepaspectratio]{#1}%
+    }{%
+      \fbox{\rule{0pt}{1.5in}\rule{.9\linewidth}{0pt}}%
+    }
+    \caption{#2}\label{#3}
+  \end{figure}%
+}
+\begin{document}
+\ifdefined\PortadaPDF
+  \includepdf[pages=1,fitpaper=false,pagecommand={}]{\PortadaPDF}
+\else
+  \PackageError{reporte}{Falta definir PortadaPDF}{Inyecte la ruta privada de la portada convertida al compilar.}
+\fi
+\tableofcontents
+\clearpage
+
+\section{Introducción}
+
+\needspace{5\baselineskip}
+\subsection{Planteamiento del problema}
+La programación concurrente mediante hilos de ejecución permite atender múltiples flujos de trabajo de forma simultánea, pero introduce riesgos de condiciones de carrera, inconsistencia en el estado compartido y sobrecarga temporal o espacial cuando no se regula el acceso a los recursos comunes. En el desarrollo de software orientado a objetos, el uso combinado de hilos con patrones como Singleton o Modelo--Vista--Controlador (MVC) modifica los costos asintóticos de tiempo y memoria según la estrategia de sincronización elegida, mientras que en sistemas interactivos o de simulación, como la atención concurrente de pedidos en un restaurante, resulta indispensable coordinar la ejecución de los hilos trabajadores para preservar un orden determinista de entrega sin pérdida de eventos ni bloqueos indefinidos.
+
+\needspace{5\baselineskip}
+\subsection{Motivación}
+Comprender la relación entre concurrencia, patrones de diseño y complejidad algorítmica permite seleccionar mecanismos de sincronización adecuados antes de comprometer el rendimiento o la estabilidad de una aplicación. De igual modo, modelar e implementar una simulación minimalista en Java centrada en la interacción entre hilos y un monitor compartido ofrece un escenario directo para observar cómo las primitivas de exclusión mutua y notificación coordinan tareas paralelas con código compacto y verificable.
+
+\needspace{5\baselineskip}
+\subsection{Objetivos}
+Analizar la complejidad en tiempo y espacio derivada del uso de hilos en conjunto con los patrones Singleton y MVC mediante una consulta estandarizada y sustento en documentación oficial de Java, así como diseñar, modelar y verificar experimentalmente una simulación concurrente de atención de pedidos en un restaurante que garantice exclusión mutua, orden secuencial de atención y terminación controlada para entradas válidas y de frontera.
+
+\section{Marco Teórico}
+
+En Java, un hilo de ejecución (\texttt{Thread}) representa una unidad de procesamiento independiente con su propia pila de llamadas (\emph{call stack}) y registro de estado dentro de la Máquina Virtual de Java (JVM)~\cite{apithread}. Si un programa mantiene $T$ hilos activos y cada hilo reserva una pila de tamaño $S$, el consumo espacial base asociado únicamente a los hilos escala como $\Theta(T \cdot S)$, adicionalmente al espacio ocupado en el \emph{heap} por los objetos compartidos~\cite{tutconc}. La creación frecuente de hilos, el cambio de contexto entre ellos y la contención sobre secciones críticas incorporan un costo temporal que depende del nivel de paralelismo real y de la competencia por cerrojos.
+
+El modelo de memoria de Java define reglas formales de visibilidad y ordenamiento (\emph{happens-before}) mediante monitores y variables \texttt{volatile}~\cite{jls17}. Toda instancia u objeto \texttt{Class} posee un monitor intrínseco asociado a la palabra clave \texttt{synchronized}; cuando múltiples hilos compiten simultáneamente por un mismo monitor, la JVM serializa el acceso a la sección crítica, lo que mantiene un costo espacial de $O(1)$ por cerrojo pero puede degradar el tiempo efectivo de espera hasta $O(T)$ bajo contención~\cite{jls17,tutconc}. Asimismo, los métodos \texttt{wait()} y \texttt{notifyAll()} permiten que un hilo libere temporalmente el monitor mientras espera una condición de estado y reanude su verificación cuando otro hilo modifica dicho estado~\cite{jls17}.
+
+Por otra parte, la especificación del lenguaje garantiza que la inicialización estática de una clase o interfaz se ejecuta una única vez bajo un cerrojo interno administrado por la JVM~\cite{jls12}. Esta propiedad fundamenta variantes seguras de inicialización en el patrón Singleton, mientras que en arquitecturas gráficas basadas en el patrón MVC resulta esencial separar el hilo encargado de despachar eventos de la interfaz (\emph{Event Dispatch Thread}, EDT) respecto de los hilos trabajadores que ejecutan tareas prolongadas en segundo plano, evitando el bloqueo de la vista~\cite{tutswing}.
+
+\section{Desarrollo}
+
+\needspace{5\baselineskip}
+\subsection{Ejercicio 1: Complejidad con hilos en Singleton y MVC}
+
+Para la investigación documental con inteligencia artificial generativa se redactó una consulta común en \texttt{query.txt} solicitando explicar la complejidad en tiempo y espacio al emplear hilos con el patrón Singleton (comparando método \texttt{synchronized}, \emph{double-checked locking} con \texttt{volatile}, inicialización temprana y clase estática interna) y con el patrón MVC (sincronización del modelo, notificación a vistas y separación entre hilos trabajadores e hilo de interfaz), en un rango estricto de 90 a 120 palabras, sin introducción ni despedida.
+
+A la fecha de elaboración del presente reporte no se han integrado las seis capturas originales de las consultas individuales correspondientes a los integrantes del equipo, por lo que no se realiza una comparación empírica de respuestas ni se atribuyen consultas o consensos inexistentes. En las Figuras~\ref{fig:cap1}, \ref{fig:cap2}, \ref{fig:cap3}, \ref{fig:cap4}, \ref{fig:cap5} y \ref{fig:cap6} se reservan los espacios correspondientes a cada captura pendiente; la recepción de dichas evidencias exigirá revisar y actualizar el análisis comparativo.
+
+\figura{../Capturas/1.png}{Captura pendiente de Alan (1.png): consulta común con IA generativa y respuesta esperada de 90 a 120 palabras.}{fig:cap1}
+\figura{../Capturas/2.png}{Captura pendiente de Zoé / Zoe (2.png): consulta común con IA generativa y respuesta esperada de 90 a 120 palabras.}{fig:cap2}
+\figura{../Capturas/3.png}{Captura pendiente de Luis (3.png): consulta común con IA generativa y respuesta esperada de 90 a 120 palabras.}{fig:cap3}
+\figura{../Capturas/4.png}{Captura pendiente de Joseph (4.png): consulta común con IA generativa y respuesta esperada de 90 a 120 palabras.}{fig:cap4}
+\figura{../Capturas/5.png}{Captura pendiente de Hanniel (5.png): consulta común con IA generativa y respuesta esperada de 90 a 120 palabras.}{fig:cap5}
+\figura{../Capturas/6.png}{Captura pendiente de Alex (6.png): consulta común con IA generativa y respuesta esperada de 90 a 120 palabras.}{fig:cap6}
+
+Como sustento teórico preliminar para el análisis de complejidad, la Tabla~\ref{tab:singleton} resume el comportamiento asintótico de las principales variantes seguras del patrón Singleton frente a $T$ hilos concurrentes~\cite{jls12,jls17}. En todas ellas, la restricción de instancia única mantiene el espacio de la instancia en $O(1)$ respecto de $T$, a diferencia de instanciar un objeto por hilo ($O(T)$); la diferencia principal radica en si los accesos posteriores a la creación incurren en serialización sobre un monitor. Cabe señalar que proteger únicamente la obtención de la instancia no vuelve concurrente su estado mutable interno: si los métodos operativos del Singleton se declaran \texttt{synchronized}, la contención de $T$ hilos vuelve a serializar las operaciones hasta $O(T)$.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Complejidad teórica en tiempo y espacio de variantes seguras del patrón Singleton con $T$ hilos.}
+  \label{tab:singleton}
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Variante} & \textbf{Tiempo en \texttt{getInstance()}} & \textbf{Espacio adicional} & \textbf{Mecanismo en Java} \\
+    \midrule
+    Inicialización temprana & $O(1)$ sin bloqueo tras carga & $O(1)$ permanente en \emph{heap} & Inicialización estática sincronizada por la JVM~\cite{jls12}. \\
+    Método \texttt{synchronized} & $O(1)$ aislado; hasta $O(T)$ bajo contención & $O(1)$ perezoso & Adquisición y liberación de monitor en cada invocación~\cite{jls17}. \\
+    \emph{Double-Checked Locking} & $O(1)$ tras inicialización única & $O(1)$ perezoso & Campo \texttt{volatile} con relación \emph{happens-before}~\cite{jls17}. \\
+    \emph{Holder} estático & $O(1)$ sin bloqueo ni \texttt{volatile} & $O(1)$ perezoso & Clase interna cargada e inicializada una sola vez~\cite{jls12}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+En el patrón MVC aplicado a entornos multihilo, la complejidad depende del tamaño del estado del Modelo ($M$), del número de Vistas suscritas ($V$), del tamaño de la cola de eventos o tareas pendientes ($Q$) y de los $T$ hilos concurrentes (o un conjunto acotado de $P$ hilos trabajadores):
+\begin{itemize}
+  \item \textbf{Sincronización del Modelo:} resguardar un estado de tamaño $M$ mediante un cerrojo exclusivo agrega $O(1)$ de espacio para el monitor, pero serializa escrituras concurrentes de $T$ hilos en $O(T)$ bajo contención~\cite{jls17}. El uso de copias defensivas o estructuras inmutables eleva el espacio temporal a $O(M)$ a cambio de permitir lecturas sin bloqueo.
+  \item \textbf{Notificación a Vistas u observadores:} almacenar $V$ oyentes ocupa $O(V)$ en memoria y propagar un cambio requiere tiempo $O(V)$ asumiendo una actualización constante por vista. Si el Modelo notifica dentro de su propio cerrojo, una vista lenta puede provocar bloqueos o interbloqueos; copiar la lista de suscriptores o emplear colecciones concurrentes requiere $O(V)$ en espacio de copia, pero evita retener el cerrojo durante las notificaciones~\cite{tutconc}.
+  \item \textbf{Hilos trabajadores frente a hilo de interfaz:} en interfaces gráficas como Swing, el Controlador delega operaciones costosas a hilos trabajadores para mantener la latencia del hilo de despacho de eventos (EDT) independiente del trabajo en segundo plano~\cite{tutswing}. Acotar el número de trabajadores a un grupo fijo de $P$ hilos limita la memoria de pilas a $\Theta(P \cdot S)$ en lugar de crecer como $\Theta(T \cdot S)$, mientras que las actualizaciones encoladas hacia la Vista consumen $O(Q)$ en la cola de eventos.
+\end{itemize}
+
+\needspace{5\baselineskip}
+\subsection{Ejercicio 2: Simulación concurrente de restaurante}
+
+El segundo ejercicio implementa una simulación mínima y determinista de atención de pedidos en un restaurante dentro del paquete por defecto de Java, conformada por dos clases principales: \texttt{Pedido} y \texttt{Restaurante}. Su arquitectura evita complejidad innecesaria concentrando el estado compartido en un único monitor y delegando cada pedido a un hilo trabajador independiente.
+
+\subsubsection{Clases, relaciones y diseño estructural}
+
+La clase \texttt{Pedido} implementa la interfaz estándar \texttt{Runnable} (relación de realización) y encapsula únicamente un identificador entero inmutable (\texttt{numero}) y una referencia inmutable al monitor compartido (\texttt{restaurante}), expuestos mediante su constructor, el método consultor \texttt{getNumero()} y el método \texttt{run()}, como se muestra en la Figura~\ref{fig:umlpedido}. Por su parte, la clase \texttt{Restaurante} mantiene el contador entero privado \texttt{pedidosAtendidos}, el método sincronizado \texttt{atender(Pedido)}, el consultor sincronizado \texttt{getPedidosAtendidos()} y el punto de entrada \texttt{main(String[])}, detallados en la Figura~\ref{fig:umlrestaurante}.
+
+\figura{../Diagramas/uml_Pedido.png}{Diagrama de clases UML de \texttt{Pedido} y su realización de \texttt{Runnable}.}{fig:umlpedido}
+\figura{../Diagramas/uml_Restaurante.png}{Diagrama de clases UML de \texttt{Restaurante}.}{fig:umlrestaurante}
+
+La relación estructural completa entre ambos componentes se presenta en la Figura~\ref{fig:umlglobal}. Además de la realización entre \texttt{Pedido} y \texttt{Runnable}, existe una asociación navegable dirigida desde \texttt{Pedido} hacia \texttt{Restaurante} con multiplicidad $1$ en \texttt{Restaurante} y $0..*$ en \texttt{Pedido}, sustentada en la referencia interna que cada pedido conserva hacia el restaurante único y en el arreglo de hilos de longitud acotada creado durante la ejecución para representar de cero a múltiples pedidos concurrentes.
+
+\figura{../Diagramas/uml_global.png}{Diagrama de clases UML global con las relaciones de realización y asociación navegable.}{fig:umlglobal}
+
+\subsubsection{Flujo de ejecución y sincronización entre hilos}
+
+El comportamiento individual de cada hilo \texttt{Pedido} sigue un flujo directo mostrado en la Figura~\ref{fig:flujopedido}: al iniciar su método \texttt{run()}, el hilo obtiene su propia referencia al restaurante asignado y solicita la atención sincronizada de sí mismo invocando el método \texttt{atender}.
+
+\figura{../Diagramas/flujo_Pedido.png}{Diagrama de flujo del método \texttt{run()} en la clase \texttt{Pedido}.}{fig:flujopedido}
+
+La coordinación real ocurre en el método sincronizado \texttt{atender} de \texttt{Restaurante}, cuyo flujo se ilustra en la Figura~\ref{fig:flujorestaurante}. Aunque el planificador del sistema operativo y de la JVM puede activar los hilos en cualquier orden, cada hilo verifica en un ciclo \texttt{while} si su número de pedido coincide con \texttt{pedidosAtendidos + 1}. Mientras no sea su turno, el hilo invoca \texttt{wait()}, liberando temporalmente el monitor del restaurante hasta recibir una notificación; en caso de interrupción, restaura la bandera de interrupción del hilo y finaliza su atención de forma segura. Cuando coincide su turno, el hilo imprime el mensaje de entrega, incrementa \texttt{pedidosAtendidos} y ejecuta \texttt{notifyAll()} para despertar a los hilos en espera y permitir la reevaluación de turnos.
+
+\figura{../Diagramas/flujo_Restaurante.png}{Diagrama de flujo del método sincronizado \texttt{atender} en la clase \texttt{Restaurante}.}{fig:flujorestaurante}
+
+Para documentar la interacción temporal sin sacrificar legibilidad tipográfica, el diagrama de secuencia maestro completo (\texttt{secuencia\_atencion\_pedidos.png}) se dividió en dos vistas complementarias. En la primera fase, representada en la Figura~\ref{fig:secuenciacreacion}, el método principal solicita al usuario la cantidad de pedidos, instancia el monitor \texttt{Restaurante}, crea el arreglo de hilos \texttt{Pedido} del $1$ al $n$ e inicia cada hilo de manera concurrente. En la segunda fase, ilustrada en la Figura~\ref{fig:secuenciaatencion}, los hilos compiten por el monitor para ejecutar \texttt{atender} mediante el ciclo de espera y notificación, mientras el hilo principal aguarda la finalización de todos los trabajadores mediante \texttt{join()} antes de imprimir el total de pedidos atendidos.
+
+\figura{../Diagramas/secuencia_vista_creacion.png}{Vista 1 del diagrama de secuencia (\texttt{secuencia\_atencion\_pedidos.png}): inicialización del restaurante y lanzamiento de hilos.}{fig:secuenciacreacion}
+\figura{../Diagramas/secuencia_vista_atencion.png}{Vista 2 del diagrama de secuencia (\texttt{secuencia\_atencion\_pedidos.png}): sincronización de turnos, espera con \texttt{join()} y resumen final.}{fig:secuenciaatencion}
+
+En términos de complejidad del diseño implementado, para $N$ pedidos solicitados se crean $N$ hilos trabajadores con un consumo espacial de $\Theta(N \cdot S)$ por las pilas de ejecución y $O(N)$ por el arreglo de referencias, mientras que el monitor compartido \texttt{Restaurante} ocupa $O(1)$ en memoria. La serialización por turnos estrictos mediante \texttt{wait()} y \texttt{notifyAll()} garantiza orden determinista en tiempo total $O(N^2)$ en el peor caso debido al despertar colectivo de hilos en espera, comportamiento adecuado y compacto para una simulación didáctica con cantidades moderadas de pedidos.
+
+\clearpage
+\section{Resultados}
+
+La compilación del proyecto y el empaquetado ejecutable se verificaron ejecutando la aplicación tanto directamente desde archivos compilados (\texttt{.class}) como desde el archivo empaquetado (\texttt{.jar}), evaluando un caso nominal con tres pedidos concurrentes y un caso frontera sin pedidos. La Tabla~\ref{tab:resultados} sintetiza las entradas suministradas, la salida esperada calculada y los resultados observados en ambos modos de ejecución, todos con código de salida \texttt{0}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparación entre salidas esperadas y observadas en ejecución directa y empaquetada.}
+  \label{tab:resultados}
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X c@{}}
+    \toprule
+    \textbf{Caso} & \textbf{Entrada} & \textbf{Esperado calculado} & \textbf{Observado (.class y .jar)} & \textbf{Salida} \\
+    \midrule
+    Caso 1 (nominal) & \texttt{3} & Solicitud inicial, entrega ordenada de los pedidos \texttt{\#1}, \texttt{\#2} y \texttt{\#3}, y total \texttt{3}. & Coincidencia exacta línea por línea con los mensajes esperados y total \texttt{3}. & \texttt{0} \\
+    Frontera (cero) & \texttt{0} & Solicitud inicial y total \texttt{0} sin hilos ni mensajes de pedido. & Coincidencia exacta sin creación de hilos y total \texttt{0}. & \texttt{0} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+En el caso nominal con entrada \texttt{3}, cuya captura de consola se presenta en la Figura~\ref{fig:ejecucioncaso1}, los tres hilos trabajadores se iniciaron concurrentemente; sin importar el orden en que el planificador asignó procesador a cada hilo, el ciclo condicional dentro del monitor sincronizado obligó a entregar secuencialmente los pedidos \texttt{\#1}, \texttt{\#2} y \texttt{\#3}, y la barrera mediante \texttt{join()} aseguró que la lectura final de \texttt{getPedidosAtendidos()} mostrara el total exacto de \texttt{3}.
+
+\figura{../Capturas/ejecucion_caso1.png}{Captura de consola de la ejecución nominal del archivo JAR con entrada igual a 3 pedidos.}{fig:ejecucioncaso1}
+
+En el caso frontera con entrada \texttt{0}, ilustrado en la Figura~\ref{fig:ejecucionfrontera}, el arreglo de hilos se dimensionó con longitud cero, por lo que no se instanció ni inició ningún trabajador, el ciclo de espera por finalización concluyó de inmediato y el programa reportó exactamente \texttt{Total de pedidos atendidos: 0} sin excepciones ni bloqueos.
+
+\figura{../Capturas/ejecucion_frontera.png}{Captura de consola de la ejecución en caso frontera del archivo JAR con entrada igual a 0 pedidos.}{fig:ejecucionfrontera}
+
+\clearpage
+\section{Conclusiones}
+
+El análisis teórico de complejidad con hilos en Java evidencia que el costo espacial de una instancia Singleton permanece constante ($O(1)$) frente al número de hilos concurrentes, pero el costo temporal efectivo depende directamente del mecanismo de sincronización elegido: mientras la sincronización completa de \texttt{getInstance()} penaliza cada acceso bajo contención hasta $O(T)$, el patrón de \emph{double-checked locking} con \texttt{volatile} y el enfoque de \emph{Holder} estático reducen las lecturas posteriores a tiempo constante sin bloqueo. En el patrón MVC concurrente, la eficiencia y estabilidad exigen equilibrar el alcance de los cerrojos en el Modelo, desacoplar las notificaciones sobre las $V$ vistas suscritas y aislar las tareas prolongadas en hilos trabajadores para no bloquear el hilo de despacho de eventos.
+
+En la simulación del restaurante, el diseño de dos clases (\texttt{Pedido} y \texttt{Restaurante}) demostró ser suficiente para ilustrar la coordinación de hilos mediante exclusión mutua y sincronización condicional. El uso combinado de \texttt{synchronized}, \texttt{while}, \texttt{wait()} y \texttt{notifyAll()} sobre un único monitor compartido resolvió la indeterminación inherente a la planificación de hilos, garantizando una secuencia ordenada de entregas y la consistencia del contador de pedidos tanto en la ejecución nominal como en el caso frontera.
+
+Finalmente, la integración del reporte dejó documentadas las reservas correspondientes a las seis capturas pendientes del Ejercicio 1 sin simular evidencia, permitiendo incorporar sus respuestas reales en cuanto se reciban para completar el contraste empírico frente al marco teórico verificado.
+
+\begin{thebibliography}{9}
+
+\bibitem{jls17}
+Oracle. \emph{The Java Language Specification, Java SE 21 Edition -- Chapter 17. Threads and Locks}. Disponible en: \url{https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html}.
+
+\bibitem{jls12}
+Oracle. \emph{The Java Language Specification, Java SE 21 Edition -- Chapter 12. Execution}. Disponible en: \url{https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html}.
+
+\bibitem{tutconc}
+Oracle. \emph{Lesson: Concurrency (The Java Tutorials \textgreater\ Essential Java Classes)}. Disponible en: \url{https://docs.oracle.com/javase/tutorial/essential/concurrency/index.html}.
+
+\bibitem{tutswing}
+Oracle. \emph{Lesson: Concurrency in Swing (The Java Tutorials \textgreater\ Creating a GUI With Swing)}. Disponible en: \url{https://docs.oracle.com/javase/tutorial/uiswing/concurrency/index.html}.
+
+\bibitem{apithread}
+Oracle. \emph{Thread (Java SE 21 \& JDK 21)}. Disponible en: \url{https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html}.
+
+\end{thebibliography}
+
+\end{document}
