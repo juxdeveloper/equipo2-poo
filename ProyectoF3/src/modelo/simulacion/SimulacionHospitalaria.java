@@ -12,23 +12,54 @@ import modelo.sistema.Sistema;
 public class SimulacionHospitalaria {
     /** Receptor de eventos, progreso, cierre y errores de la simulación. */
     public interface Observador {
+        /**
+         * Notifica un nuevo acontecimiento formateado de la simulación.
+         *
+         * @param linea línea de evento con marca de tiempo
+         */
         void alEvento(String linea);
+        /**
+         * Notifica el avance de pacientes que ya concluyeron su atención.
+         *
+         * @param atendidos cantidad de pacientes finalizados
+         * @param total cantidad total de pacientes en la simulación
+         */
         void alProgreso(int atendidos, int total);
+        /** Notifica la conclusión completa de la simulación. */
         void alFinalizar();
+        /**
+         * Notifica un error ocurrido durante la simulación concurrente.
+         *
+         * @param mensaje descripción del error detectado
+         */
         void alError(String mensaje);
     }
 
+    /** Sistema hospitalario sobre el cual se ejecuta la simulación. */
     private final Sistema sistema;
+    /** Bitácora donde se registran los acontecimientos y se exporta el archivo de texto. */
     private final Bitacora bitacora = new Bitacora();
+    /** Generador aleatorio para simular duraciones de consultas y tratamientos. */
     private final Random rnd = new Random();
+    /** Monitor de sincronización para proteger las banderas y contadores de estado. */
     private final Object lockEstado = new Object();
+    /** Indica si hay una simulación actualmente en curso. */
     private boolean enEjecucion;
+    /** Indica si la última simulación terminó correctamente. */
     private boolean finalizada;
+    /** Número de pacientes que han concluido su proceso de atención. */
     private int atendidos;
+    /** Número total de pacientes considerados en la simulación activa. */
     private int total;
+    /** Observador suscrito para recibir eventos y actualizaciones de progreso. */
     private volatile Observador observador;
 
-    /** Crea una simulación vinculada al sistema hospitalario indicado. */
+    /**
+     * Crea una simulación vinculada al sistema hospitalario indicado.
+     *
+     * @param sistema instancia de {@code Sistema} a simular
+     * @throws IllegalArgumentException si {@code sistema} es {@code null}
+     */
     public SimulacionHospitalaria(Sistema sistema) {
         if (sistema == null) {
             throw new IllegalArgumentException("ERROR : El sistema hospitalario no puede ser nulo.");
@@ -36,26 +67,43 @@ public class SimulacionHospitalaria {
         this.sistema = sistema;
     }
 
-    /** Indica si la simulación está actualmente en ejecución. */
+    /**
+     * Indica si la simulación está actualmente en ejecución.
+     *
+     * @return {@code true} si está en ejecución; {@code false} en caso contrario
+     */
     public boolean isEnEjecucion() {
         synchronized (lockEstado) {
             return enEjecucion;
         }
     }
 
-    /** Indica si la última simulación concluyó correctamente. */
+    /**
+     * Indica si la última simulación concluyó correctamente.
+     *
+     * @return {@code true} si ya finalizó; {@code false} en caso contrario
+     */
     public boolean isFinalizada() {
         synchronized (lockEstado) {
             return finalizada;
         }
     }
 
-    /** Devuelve la bitácora asociada a la simulación. */
+    /**
+     * Devuelve la bitácora asociada a la simulación.
+     *
+     * @return instancia de {@code Bitacora} de esta simulación
+     */
     public Bitacora getBitacora() {
         return bitacora;
     }
 
-    /** Inicia la simulación concurrente preparando pacientes reingresables. */
+    /**
+     * Inicia la simulación concurrente preparando pacientes reingresables.
+     *
+     * @param obs observador que recibirá notificaciones de progreso y eventos, o {@code null}
+     * @throws SimulacionHospitalException si ya existe una simulación en ejecución
+     */
     public void iniciar(Observador obs) throws SimulacionHospitalException {
         List<Paciente> pacientes;
         synchronized (lockEstado) {
@@ -82,7 +130,12 @@ public class SimulacionHospitalaria {
         coordinador.start();
     }
 
-    /** Valida que la simulación haya terminado y guarda el archivo de bitácora. */
+    /**
+     * Valida que la simulación haya terminado y guarda el archivo de bitácora.
+     *
+     * @return ruta {@code Path} del archivo generado
+     * @throws SimulacionHospitalException si la simulación sigue activa, no ha finalizado o falla la escritura
+     */
     public Path generarBitacora() throws SimulacionHospitalException {
         synchronized (lockEstado) {
             if (enEjecucion || !finalizada) {
@@ -92,6 +145,11 @@ public class SimulacionHospitalaria {
         return bitacora.guardarArchivo(sistema.getPacientes());
     }
 
+    /**
+     * Registra un acontecimiento en la bitácora y lo reenvía al observador si existe.
+     *
+     * @param mensaje descripción del acontecimiento
+     */
     private void registrarEvento(String mensaje) {
         String linea = bitacora.registrar(mensaje);
         Observador actual = observador;
@@ -100,6 +158,11 @@ public class SimulacionHospitalaria {
         }
     }
 
+    /**
+     * Registra un mensaje de error en bitácora y lo notifica al observador.
+     *
+     * @param mensaje descripción del error ocurrido
+     */
     private void notificarError(String mensaje) {
         registrarEvento(mensaje);
         Observador actual = observador;
@@ -108,6 +171,7 @@ public class SimulacionHospitalaria {
         }
     }
 
+    /** Incrementa de forma sincronizada el conteo de pacientes atendidos y notifica el avance. */
     private void marcarAtendido() {
         int actualAtendidos;
         int actualTotal;
@@ -122,6 +186,14 @@ public class SimulacionHospitalaria {
         }
     }
 
+    /**
+     * Selecciona y asigna un médico compatible con cupo disponible, esperando si todos están llenos.
+     *
+     * @param p paciente que requiere consulta médica
+     * @return médico asignado al paciente
+     * @throws AsignacionHospitalException si no existe ningún médico de la especialidad requerida
+     * @throws InterruptedException si el hilo es interrumpido mientras espera cupo disponible
+     */
     private Medico elegirMedico(Paciente p) throws AsignacionHospitalException, InterruptedException {
         synchronized (sistema) {
             if (p.getMedico() != null) {
@@ -156,6 +228,12 @@ public class SimulacionHospitalaria {
         }
     }
 
+    /**
+     * Verifica si existe al menos un enfermero especialista registrado para la especialidad dada.
+     *
+     * @param especialidad identificador de especialidad requerido
+     * @return {@code true} si existe al menos un enfermero compatible; {@code false} en caso contrario
+     */
     private boolean hayEnfermeroCompatible(int especialidad) {
         for (Enfermero e : sistema.getEnfermeros()) {
             if (e instanceof EnfermeroEspecialista && e.getEspecialidad() == especialidad) {
@@ -165,6 +243,12 @@ public class SimulacionHospitalaria {
         return false;
     }
 
+    /**
+     * Busca el enfermero especialista de menor carga con cupo menor a tres pacientes.
+     *
+     * @param especialidad identificador de especialidad requerido
+     * @return enfermero especialista disponible o {@code null} si todos están ocupados
+     */
     private EnfermeroEspecialista buscarEnfermeroLibre(int especialidad) {
         EnfermeroEspecialista mejor = null;
         for (Enfermero e : sistema.getEnfermeros()) {
@@ -180,12 +264,19 @@ public class SimulacionHospitalaria {
 
     /** Orquesta el arranque, supervisión, espera de hilos y cierre de la simulación. */
     private final class Coordinador implements Runnable {
+        /** Instantánea de pacientes que participarán en la corrida actual. */
         private final List<Paciente> pacientes;
 
+        /**
+         * Crea el coordinador con la lista de pacientes a simular.
+         *
+         * @param pacientes lista de pacientes registrados al iniciar
+         */
         private Coordinador(List<Paciente> pacientes) {
             this.pacientes = List.copyOf(pacientes);
         }
 
+        /** Ejecuta la apertura, lanza los hilos de paciente, espera su término y cierra la bitácora. */
         @Override
         public void run() {
             registrarEvento("Inicio de simulación en " + sistema.getNombreHospital()
@@ -251,12 +342,19 @@ public class SimulacionHospitalaria {
 
     /** Ejecuta el ciclo completo de consulta y tratamiento para un paciente. */
     private final class TareaPaciente implements Runnable {
+        /** Paciente atendido durante la ejecución de este hilo. */
         private final Paciente p;
 
+        /**
+         * Crea la tarea concurrente asociada al paciente indicado.
+         *
+         * @param p paciente a atender en consulta y, si aplica, en tratamiento
+         */
         private TareaPaciente(Paciente p) {
             this.p = p;
         }
 
+        /** Ejecuta la consulta médica, la autorización de medicamento, el tratamiento y el alta del paciente. */
         @Override
         public void run() {
             Medico m = null;

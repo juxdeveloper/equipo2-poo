@@ -7,17 +7,28 @@ import javax.swing.border.Border;
 
 /** Ventana principal Swing para visualizar la simulación hospitalaria. */
 public final class VentanaHospital extends JFrame {
+    /** Identificador de versión para la serialización de {@code VentanaHospital}. */
     private static final long serialVersionUID = 1L;
+    /** Colores de la paleta visual aplicada a la ventana y sus controles. */
     private static final Color AZUL = c("#2563EB"), BORDE = c("#CBD5E1"), NEUTRO_BG = c("#E2E8F0"), NEUTRO_FG = c("#64748B");
+    /** Tipografía base de 12 puntos utilizada en etiquetas y controles. */
     private static final Font SANS_12 = new Font(Font.SANS_SERIF, Font.PLAIN, 12);
 
+    /** Opción de menú para precargar un nuevo escenario aleatorio de demostración. */
     private final JMenuItem itemNuevaDemo = new JMenuItem("Precargar nueva demo aleatoria");
+    /** Etiqueta de cabecera con el nombre del hospital y total de pacientes. */
     private final JLabel lblHospital = etiqueta("Hospital · 0 pacientes", SANS_12.deriveFont(Font.BOLD), NEUTRO_BG);
+    /** Botón para iniciar la simulación concurrente. */
     private final JButton btnIniciar = crearBoton("Iniciar simulación");
+    /** Botón para generar el archivo de bitácora al concluir la simulación. */
     private final JButton btnBitacora = crearBoton("Generar bitácora");
+    /** Área de texto de solo lectura para mostrar los acontecimientos cronológicos. */
     private final JTextArea txtBitacora = new JTextArea();
+    /** Etiqueta de pie de ventana que muestra el estado actual de la simulación. */
     private final JLabel lblEstado = etiqueta("Listo", SANS_12, c("#334155"));
+    /** Barra de progreso del porcentaje de pacientes atendidos. */
     private final JProgressBar barraProgreso = new JProgressBar(0, 100);
+    /** Etiqueta con el conteo numérico de pacientes atendidos sobre el total. */
     private final JLabel lblConteo = etiqueta("0/0 pacientes", SANS_12.deriveFont(Font.BOLD), c("#334155"));
 
     /** Construye y organiza los componentes gráficos de la ventana. */
@@ -56,6 +67,7 @@ public final class VentanaHospital extends JFrame {
         setEstadoControles(true, false, true);
     }
 
+    /** Distribuye cabecera, barra de acciones, bitácora y barra de estado en la ventana. */
     private void construirInterfaz() {
         JPanel titulos = panel(new GridLayout(2, 1, 0, 4), null, null);
         titulos.setOpaque(false);
@@ -104,11 +116,47 @@ public final class VentanaHospital extends JFrame {
         add(pie, BorderLayout.SOUTH);
     }
 
+    /**
+     * Convierte un código hexadecimal de color en un objeto {@code Color}.
+     *
+     * @param hex representación hexadecimal del color (por ejemplo {@code "#2563EB"})
+     * @return instancia de {@code Color} equivalente
+     */
     private static Color c(String hex) { return Color.decode(hex); }
+    /**
+     * Combina un borde exterior con un margen interno vertical y horizontal.
+     *
+     * @param ext borde exterior
+     * @param v relleno vertical en píxeles
+     * @param h relleno horizontal en píxeles
+     * @return borde compuesto resultante
+     */
     private static Border borde(Border ext, int v, int h) { return BorderFactory.createCompoundBorder(ext, BorderFactory.createEmptyBorder(v, h, v, h)); }
+    /**
+     * Crea un {@code JPanel} con administrador de diseño, color de fondo y borde opcionales.
+     *
+     * @param l administrador de diseño a asignar
+     * @param bg color de fondo o {@code null} para conservar el predeterminado
+     * @param b borde a aplicar o {@code null} si no se requiere
+     * @return panel configurado
+     */
     private static JPanel panel(LayoutManager l, Color bg, Border b) { JPanel p = new JPanel(l); if (bg != null) p.setBackground(bg); if (b != null) p.setBorder(b); return p; }
+    /**
+     * Crea un {@code JLabel} con texto, fuente y color de primer plano.
+     *
+     * @param t texto de la etiqueta
+     * @param f fuente tipográfica
+     * @param fg color de texto
+     * @return etiqueta configurada
+     */
     private static JLabel etiqueta(String t, Font f, Color fg) { JLabel l = new JLabel(t); l.setFont(f); l.setForeground(fg); return l; }
 
+    /**
+     * Crea un {@code JButton} con estilo tipográfico y cursor de mano.
+     *
+     * @param texto etiqueta visible del botón
+     * @return botón configurado
+     */
     private static JButton crearBoton(String texto) {
         JButton b = new JButton(texto);
         b.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
@@ -118,22 +166,56 @@ public final class VentanaHospital extends JFrame {
         return b;
     }
 
+    /**
+     * Aplica colores de fondo, texto y borde a un botón dado.
+     *
+     * @param b botón a estilizar
+     * @param bg color de fondo
+     * @param fg color de texto
+     * @param linea color de la línea del borde
+     */
     private static void estilizarBoton(JButton b, Color bg, Color fg, Color linea) {
         b.setBackground(bg);
         b.setForeground(fg);
         b.setBorder(borde(BorderFactory.createLineBorder(linea), 7, 14));
     }
 
+    /**
+     * Registra el oyente para el botón de inicio de simulación.
+     *
+     * @param l oyente de acción a asociar a {@code btnIniciar}
+     */
     public void onIniciar(ActionListener l) { btnIniciar.addActionListener(l); }
+    /**
+     * Registra el oyente para el botón de generación de bitácora.
+     *
+     * @param l oyente de acción a asociar a {@code btnBitacora}
+     */
     public void onGenerarBitacora(ActionListener l) { btnBitacora.addActionListener(l); }
+    /**
+     * Registra el oyente para la opción de menú de nueva demo aleatoria.
+     *
+     * @param l oyente de acción a asociar a {@code itemNuevaDemo}
+     */
     public void onNuevaDemo(ActionListener l) { itemNuevaDemo.addActionListener(l); }
 
-    /** Actualiza el badge de hospital y cantidad de pacientes en la cabecera. */
+    /**
+     * Actualiza el badge de hospital y cantidad de pacientes en la cabecera.
+     *
+     * @param nombre nombre del hospital activo
+     * @param pacientes número total de pacientes registrados
+     */
     public void setHospital(String nombre, int pacientes) {
         lblHospital.setText((nombre != null && !nombre.isBlank() ? nombre : "Hospital") + " · " + Math.max(0, pacientes) + " pacientes");
     }
 
-    /** Habilita y aplica los estilos activo/inactivo a los controles de acción. */
+    /**
+     * Habilita y aplica los estilos activo/inactivo a los controles de acción.
+     *
+     * @param iniciarOn {@code true} para habilitar el botón de inicio
+     * @param bitacoraOn {@code true} para habilitar el botón de generación de bitácora
+     * @param demoOn {@code true} para habilitar la opción de menú de nueva demo
+     */
     public void setEstadoControles(boolean iniciarOn, boolean bitacoraOn, boolean demoOn) {
         btnIniciar.setEnabled(iniciarOn);
         estilizarBoton(btnIniciar, iniciarOn ? AZUL : NEUTRO_BG, iniciarOn ? Color.WHITE : NEUTRO_FG, iniciarOn ? c("#1D4ED8") : BORDE);
@@ -142,9 +224,14 @@ public final class VentanaHospital extends JFrame {
         itemNuevaDemo.setEnabled(demoOn);
     }
 
+    /** Limpia todo el texto mostrado en el registro cronológico. */
     public void limpiarLog() { txtBitacora.setText(""); }
 
-    /** Agrega una línea al registro cronológico y desplaza el cursor al final. */
+    /**
+     * Agrega una línea al registro cronológico y desplaza el cursor al final.
+     *
+     * @param evento línea de acontecimiento a añadir
+     */
     public void agregarEvento(String evento) {
         if (evento != null) {
             txtBitacora.append(evento + "\n");
@@ -152,7 +239,13 @@ public final class VentanaHospital extends JFrame {
         }
     }
 
-    /** Actualiza el texto de estado, la barra de progreso y el conteo de pacientes. */
+    /**
+     * Actualiza el texto de estado, la barra de progreso y el conteo de pacientes.
+     *
+     * @param estado texto descriptivo del estado actual
+     * @param completados número de pacientes que concluyeron atención
+     * @param total número total de pacientes de la simulación
+     */
     public void actualizarEstado(String estado, int completados, int total) {
         lblEstado.setText(estado != null ? estado : "");
         int segurosTotal = Math.max(0, total), segurosComp = Math.max(0, completados);
@@ -160,6 +253,16 @@ public final class VentanaHospital extends JFrame {
         lblConteo.setText(segurosComp + "/" + segurosTotal + " pacientes");
     }
 
+    /**
+     * Muestra un cuadro de diálogo informativo al usuario.
+     *
+     * @param msg mensaje informativo a presentar
+     */
     public void mostrarInfo(String msg) { JOptionPane.showMessageDialog(this, msg, "Información", JOptionPane.INFORMATION_MESSAGE); }
+    /**
+     * Muestra un cuadro de diálogo de error al usuario.
+     *
+     * @param msg mensaje de error a presentar
+     */
     public void mostrarError(String msg) { JOptionPane.showMessageDialog(this, msg, "Error", JOptionPane.ERROR_MESSAGE); }
 }

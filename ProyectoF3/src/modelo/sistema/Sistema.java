@@ -5,58 +5,127 @@ import modelo.pacientes.*;
 import modelo.personal.*;
 /** Registra personas y asigna atención dentro de un hospital. */
 public class Sistema {
+    /** Nombre identificador del hospital. */
     private String nombreHospital;
+    /** Cantidad acumulada de médicos registrados. */
     private int noMedicos;
+    /** Cantidad acumulada de enfermeros registrados. */
     private int noEnfermeros;
+    /** Cantidad acumulada de pacientes registrados. */
     private int noPacientes;
+    /** Catálogo de especialidades médicas indexado por su identificador numérico. */
     private final Map<Integer, String> especialidades = new LinkedHashMap<>();
+    /** Lista de médicos registrados en el hospital. */
     private final List<Medico> medicos = new ArrayList<>();
+    /** Lista de enfermeros y jefes de enfermería registrados en el hospital. */
     private final List<Enfermero> enfermeros = new ArrayList<>();
+    /** Lista de pacientes registrados en el hospital. */
     private final List<Paciente> pacientes = new ArrayList<>();
-    /** Crea un hospital con sus datos iniciales. */
+    /**
+     * Crea un hospital con sus datos iniciales y registra Medicina general ({@code 1}).
+     *
+     * @param nombre nombre del hospital (usa {@code "Hospital"} si es nulo o en blanco)
+     */
     public Sistema(String nombre) {
         this.nombreHospital = (nombre != null && !nombre.isBlank()) ? nombre.trim() : "Hospital";
         especialidades.put(1, "Medicina general");
     }
-    /** Obtiene el nombre del hospital. */
+    /**
+     * Obtiene el nombre del hospital.
+     *
+     * @return nombre del hospital
+     */
     public String getNombreHospital() { return nombreHospital; }
-    /** Actualiza nombre hospital. */
+    /**
+     * Actualiza el nombre del hospital si no es nulo ni está en blanco.
+     *
+     * @param nombre nuevo nombre del hospital
+     */
     public void setNombreHospital(String nombre) {
         if (nombre != null && !nombre.isBlank()) {
             nombreHospital = nombre.trim();
         }
     }
-    /** Obtiene el número de médicos. */
+    /**
+     * Obtiene el número de médicos registrados.
+     *
+     * @return cantidad de médicos
+     */
     public int getNoMedicos() { return noMedicos; }
-    /** Obtiene el número de enfermeros. */
+    /**
+     * Obtiene el número de enfermeros registrados.
+     *
+     * @return cantidad de enfermeros
+     */
     public int getNoEnfermeros() { return noEnfermeros; }
-    /** Obtiene el número de pacientes. */
+    /**
+     * Obtiene el número de pacientes registrados.
+     *
+     * @return cantidad de pacientes
+     */
     public int getNoPacientes() { return noPacientes; }
-    /** Obtiene una copia no modificable de los médicos. */
+    /**
+     * Obtiene una copia no modificable de los médicos.
+     *
+     * @return lista inmutable de médicos
+     */
     public List<Medico> getMedicos() { return List.copyOf(medicos); }
-    /** Obtiene una copia no modificable de los enfermeros. */
+    /**
+     * Obtiene una copia no modificable de los enfermeros.
+     *
+     * @return lista inmutable de enfermeros
+     */
     public List<Enfermero> getEnfermeros() { return List.copyOf(enfermeros); }
-    /** Obtiene una copia no modificable de los pacientes. */
+    /**
+     * Obtiene una copia no modificable de los pacientes.
+     *
+     * @return lista inmutable de pacientes
+     */
     public List<Paciente> getPacientes() { return List.copyOf(pacientes); }
-    /** Obtiene el catálogo sin permitir cambios externos. */
+    /**
+     * Obtiene el catálogo sin permitir cambios externos.
+     *
+     * @return mapa inmutable de identificadores y nombres de especialidad
+     */
     public Map<Integer, String> getEspecialidades() { return Collections.unmodifiableMap(especialidades); }
-    /** Obtiene el nombre asociado al ID. */
+    /**
+     * Obtiene el nombre asociado al ID.
+     *
+     * @param id identificador numérico de la especialidad
+     * @return nombre de la especialidad o {@code "Sin especialidad"} si no existe
+     */
     public String nombreEspecialidad(int id) { return especialidades.getOrDefault(id, "Sin especialidad"); }
-    /** Agrega un ID y nombre al catálogo. */
+    /**
+     * Agrega un ID y nombre al catálogo.
+     *
+     * @param id identificador de especialidad entre {@code 2} y {@code 99}
+     * @param nombre nombre único de la especialidad
+     * @return {@code true} si se registró la especialidad; {@code false} en caso contrario
+     */
     public boolean registroEspecialidad(int id, String nombre) {
         if (id < 2 || id > 99 || nombre == null || nombre.isBlank() || especialidades.containsKey(id)) return false;
         for (String existente : especialidades.values()) if (existente.equalsIgnoreCase(nombre.trim())) return false;
         especialidades.put(id, nombre.trim());
         return true;
     }
-    /** Comprueba que la cédula sea válida y no esté registrada. */
+    /**
+     * Comprueba que la cédula sea válida y no esté registrada.
+     *
+     * @param cedula número de cédula profesional ({@code >= 100000})
+     * @return {@code true} si es válida y está disponible; {@code false} en caso contrario
+     */
     public boolean cedulaDisponible(int cedula) {
         if (cedula < 100000) return false;
         for (Medico medico : medicos) if (medico.getCedula() == cedula) return false;
         for (Enfermero enfermero : enfermeros) if (enfermero.getCedula() == cedula) return false;
         return true;
     }
-    /** Registra un médico compatible con el catálogo. */
+    /**
+     * Registra un médico compatible con el catálogo.
+     *
+     * @param medico médico a registrar en el sistema
+     * @return {@code true} si fue registrado; {@code false} en caso contrario
+     */
     public boolean registroMedico(Medico medico) {
         if (medico == null || medicos.contains(medico) || !cedulaDisponible(medico.getCedula())
                 || !especialidades.containsKey(medico.getEspecialidad())
@@ -65,7 +134,12 @@ public class Sistema {
         medicos.add(medico); medico.setSistema(this); noMedicos++;
         return true;
     }
-    /** Registra un enfermero y limita los jefes a dos por área. */
+    /**
+     * Registra un enfermero y limita los jefes a dos por área.
+     *
+     * @param enfermero enfermero o jefe de enfermería a registrar
+     * @return {@code true} si fue registrado; {@code false} en caso contrario
+     */
     public boolean registroEnfermero(Enfermero enfermero) {
         if (enfermero == null || !cedulaDisponible(enfermero.getCedula()) || !especialidades.containsKey(enfermero.getEspecialidad())
                 || enfermero.getSistema() != null && enfermero.getSistema() != this) return false;
@@ -78,7 +152,12 @@ public class Sistema {
         enfermeros.add(enfermero); enfermero.setSistema(this); noEnfermeros++;
         return true;
     }
-    /** Registra un paciente sin duplicar su entrada. */
+    /**
+     * Registra un paciente sin duplicar su entrada.
+     *
+     * @param paciente paciente a registrar
+     * @return {@code true} si fue registrado; {@code false} en caso contrario
+     */
     public boolean registroPaciente(Paciente paciente) {
         if (paciente == null || pacientes.contains(paciente) || !especialidades.containsKey(paciente.getEspecialidad())
                 || (paciente instanceof PacienteEspecialidad && paciente.getEspecialidad() < 2)
@@ -90,6 +169,12 @@ public class Sistema {
         pacientes.add(paciente); paciente.setSistema(this); noPacientes++;
         return true;
     }
+    /**
+     * Busca y asigna un médico disponible compatible con el paciente en espera.
+     *
+     * @param paciente paciente que solicita médico
+     * @return médico asignado o {@code null} si no hay disponibilidad
+     */
     private Medico buscarMedico(Paciente paciente) {
         if (paciente == null || paciente.getSistema() != this || !pacientes.contains(paciente)
                 || paciente.getEstado() != Paciente.Estado.EN_ESPERA) return null;
@@ -101,27 +186,64 @@ public class Sistema {
                 && medico.getEnConsulta() == null && medico.addPaciente(paciente)) return medico;
         return null;
     }
-    /** Asigna atención según el tipo de argumento. */
+    /**
+     * Asigna atención médica a un {@code PacienteGeneral}.
+     *
+     * @param paciente paciente general que solicita consulta
+     * @return médico asignado o {@code null} si no hay disponibilidad
+     */
     public Medico asignarPaciente(PacienteGeneral paciente) { return buscarMedico(paciente); }
-    /** Asigna atención según el tipo de argumento. */
+    /**
+     * Asigna atención médica a un {@code PacienteEspecialidad}.
+     *
+     * @param paciente paciente de especialidad que solicita consulta
+     * @return médico asignado o {@code null} si no hay disponibilidad
+     */
     public Medico asignarPaciente(PacienteEspecialidad paciente) { return buscarMedico(paciente); }
+    /**
+     * Busca un paciente en espera compatible con el médico indicado.
+     *
+     * @param medico médico que solicita paciente
+     * @return paciente asignado o {@code null} si no hay paciente disponible
+     */
     private Paciente buscarPaciente(Medico medico) {
         if (medico == null || !medicos.contains(medico)) return null;
         for (Paciente paciente : pacientes) if (paciente.getEstado() == Paciente.Estado.EN_ESPERA && medico.addPaciente(paciente)) return paciente;
         return null;
     }
-    /** Asigna atención según el tipo de argumento. */
+    /**
+     * Asigna un paciente en espera a un {@code MedicoGeneral}.
+     *
+     * @param medico médico general disponible
+     * @return paciente asignado o {@code null} si no hay ninguno disponible
+     */
     public Paciente asignarPaciente(MedicoGeneral medico) { return buscarPaciente(medico); }
-    /** Asigna atención según el tipo de argumento. */
+    /**
+     * Asigna un paciente en espera a un {@code MedicoEspecialista}.
+     *
+     * @param medico médico especialista disponible
+     * @return paciente asignado o {@code null} si no hay ninguno disponible
+     */
     public Paciente asignarPaciente(MedicoEspecialista medico) { return buscarPaciente(medico); }
-    /** La referencia base selecciona la sobrecarga de tratamiento. */
+    /**
+     * Selecciona un enfermero disponible para dar tratamiento al paciente en consulta.
+     *
+     * @param paciente paciente actualmente en consulta que requiere tratamiento
+     * @return {@code true} si algún enfermero inició el tratamiento; {@code false} en caso contrario
+     */
     public boolean asignarPaciente(Paciente paciente) {
         if (paciente == null || paciente.getSistema() != this || !pacientes.contains(paciente)
                 || paciente.getEstado() != Paciente.Estado.EN_CONSULTA) return false;
         for (Enfermero enfermero : enfermeros) if (enfermero.darTratamiento(paciente)) return true;
         return false;
     }
-    /** Asigna un paciente a un médico validando compatibilidad y cupo. */
+    /**
+     * Asigna un paciente a un médico validando compatibilidad y cupo.
+     *
+     * @param p paciente a asignar
+     * @param m médico destino
+     * @throws AsignacionHospitalException si alguno es nulo, difieren en especialidad, el médico supera el cupo de 10 o falla la asignación
+     */
     public synchronized void asignarMedicoValidado(Paciente p, Medico m) throws AsignacionHospitalException {
         if (p == null || m == null) {
             throw new AsignacionHospitalException("ERROR : El paciente y el médico no pueden ser nulos.");
@@ -136,7 +258,13 @@ public class Sistema {
             throw new AsignacionHospitalException("ERROR : No se pudo asignar el paciente al médico.");
         }
     }
-    /** Asigna tratamiento con un enfermero especialista validando rol, área y cupo. */
+    /**
+     * Asigna tratamiento con un enfermero especialista validando rol, área y cupo.
+     *
+     * @param p paciente que recibirá tratamiento
+     * @param e enfermero asignado al tratamiento
+     * @throws AsignacionHospitalException si alguno es nulo, es {@code JefeEnfermeria}, difiere en especialidad, supera el cupo de 3 o falla el inicio del tratamiento
+     */
     public synchronized void asignarEnfermeroValidado(Paciente p, Enfermero e) throws AsignacionHospitalException {
         if (p == null || e == null) {
             throw new AsignacionHospitalException("ERROR : El paciente y el enfermero no pueden ser nulos.");
@@ -154,7 +282,12 @@ public class Sistema {
             throw new AsignacionHospitalException("ERROR : No se pudo asignar el tratamiento al paciente.");
         }
     }
-    /** Obtiene los supervisores registrados de la especialidad (hasta dos). */
+    /**
+     * Obtiene los supervisores registrados de la especialidad (hasta dos).
+     *
+     * @param especialidad identificador numérico de la especialidad
+     * @return lista inmutable con hasta dos objetos {@code JefeEnfermeria}
+     */
     public List<JefeEnfermeria> buscarJefes(int especialidad) {
         List<JefeEnfermeria> jefes = new ArrayList<>();
         for (Enfermero enfermero : enfermeros) {
@@ -166,12 +299,21 @@ public class Sistema {
         }
         return List.copyOf(jefes);
     }
-    /** Busca un supervisor registrado de la especialidad. */
+    /**
+     * Busca un supervisor registrado de la especialidad.
+     *
+     * @param especialidad identificador numérico de la especialidad
+     * @return primer {@code JefeEnfermeria} del área o {@code null} si no existe
+     */
     public JefeEnfermeria buscarJefe(int especialidad) {
         List<JefeEnfermeria> jefes = buscarJefes(especialidad);
         return jefes.isEmpty() ? null : jefes.get(0);
     }
-    /** Crea un hospital demo aleatorio cubriendo áreas, turnos y rutas base de atención. */
+    /**
+     * Crea un hospital demo aleatorio cubriendo áreas, turnos y rutas base de atención.
+     *
+     * @return instancia de {@code Sistema} precargada con médicos, enfermeros, jefes y 12 pacientes
+     */
     public static Sistema cargarDemoAleatoria() {
         Random rnd = new Random();
         String[] hospitales = {"Hospital Central", "Hospital San José", "Hospital Universitario", "Clínica del Norte"};
@@ -225,6 +367,15 @@ public class Sistema {
         for (Paciente p : lista) s.registroPaciente(p);
         return s;
     }
+    /**
+     * Genera un nombre y apellido únicos para personal médico o de enfermería.
+     *
+     * @param rnd generador aleatorio utilizado
+     * @param usados conjunto de nombres ya generados
+     * @param nombres catálogo de nombres propios
+     * @param apellidos catálogo de apellidos
+     * @return nombre completo no repetido
+     */
     private static String nombreSimple(Random rnd, Set<String> usados, String[] nombres, String[] apellidos) {
         String nom;
         do {
@@ -232,6 +383,15 @@ public class Sistema {
         } while (!usados.add(nom));
         return nom;
     }
+    /**
+     * Genera un nombre completo único en formato apellidos y nombre para pacientes.
+     *
+     * @param rnd generador aleatorio utilizado
+     * @param usados conjunto de nombres ya generados
+     * @param nombres catálogo de nombres propios
+     * @param apellidos catálogo de apellidos
+     * @return nombre formateado no repetido
+     */
     private static String nombrePaciente(Random rnd, Set<String> usados, String[] nombres, String[] apellidos) {
         String nom;
         do {
@@ -239,6 +399,12 @@ public class Sistema {
         } while (!usados.add(nom));
         return nom;
     }
+    /**
+     * Configura si un paciente demo requiere tratamiento y medicamento controlado según su ruta.
+     *
+     * @param p paciente a configurar
+     * @param ruta código de ruta ({@code 0} alta directa, {@code 1} tratamiento simple, {@code 2} tratamiento con medicamento controlado)
+     */
     private static void configurarRuta(Paciente p, int ruta) {
         p.setRequiereTratamiento(ruta != 0);
         if (ruta != 0) p.setNecesitaMedicamento(ruta == 2);

@@ -1,0 +1,92 @@
+=== BITACORA DE SIMULACION HOSPITALARIA ===
+Inicio: 2026-11-29 03:12:28
+Fin:    2026-11-29 03:12:37
+
+--- Acontecimientos (orden cronológico) ---
+[03:12:28] Inicio de simulación en Hospital San José #284 | Médicos: 4 | Enfermeros: 7 | Pacientes: 12
+[03:12:28] Médico registrado: Lucía López (Medicina general)
+[03:12:28] Médico registrado: Diego Aguilar (Medicina general)
+[03:12:28] Médico registrado: Luis Soto (Oftalmología)
+[03:12:28] Médico registrado: Mateo López (Dermatología)
+[03:12:28] Enfermero registrado: Mateo Herrera (Medicina general, turno Matutino)
+[03:12:28] Enfermero registrado: Mateo Soto (Medicina general, turno Vespertino)
+[03:12:28] Enfermero registrado: Diego Torres (Oftalmología, turno Matutino)
+[03:12:28] Enfermero registrado: María Aguilar (Dermatología, turno Vespertino)
+[03:12:28] Paciente en espera: Ruiz Aguilar, Jorge (Medicina general)
+[03:12:28] Paciente en espera: Torres López, Julia (Medicina general)
+[03:12:28] Paciente en espera: Cano Zamora, Jorge (Dermatología)
+[03:12:28] Paciente en espera: García Díaz, María (Oftalmología)
+[03:12:28] Paciente en espera: Méndez Méndez, Diego (Dermatología)
+[03:12:28] Paciente en espera: García Herrera, María (Medicina general)
+[03:12:28] Paciente en espera: Cano Cano, María (Oftalmología)
+[03:12:28] Paciente en espera: Aguilar Ruiz, Sofía (Medicina general)
+[03:12:28] Paciente en espera: Pérez Cano, Jorge (Dermatología)
+[03:12:28] Paciente en espera: Pérez Méndez, Pedro (Medicina general)
+[03:12:28] Paciente en espera: Cano López, Sofía (Oftalmología)
+[03:12:28] Paciente en espera: Cano Méndez, Carlos (Medicina general)
+[03:12:28] Supervisión de Diego Díaz en Medicina general: 2 enfermero(s) asignado(s).
+[03:12:28] Supervisión de Julia Soto en Oftalmología: 1 enfermero(s) asignado(s).
+[03:12:28] Supervisión de Elena Torres en Dermatología: 1 enfermero(s) asignado(s).
+[03:12:28] Consulta iniciada: Ruiz Aguilar, Jorge con Lucía López (Medicina general).
+[03:12:29] Consulta finalizada: Ruiz Aguilar, Jorge con Lucía López.
+[03:12:29] Consulta iniciada: Torres López, Julia con Diego Aguilar (Medicina general).
+[03:12:29] Consulta iniciada: Cano Zamora, Jorge con Mateo López (Dermatología).
+[03:12:29] Consulta iniciada: García Díaz, María con Luis Soto (Oftalmología).
+[03:12:30] Consulta finalizada: Torres López, Julia con Diego Aguilar.
+[03:12:30] Medicamento autorizado por Diego Díaz para Torres López, Julia.
+[03:12:30] Consulta finalizada: Cano Zamora, Jorge con Mateo López.
+[03:12:30] Consulta iniciada: Méndez Méndez, Diego con Mateo López (Dermatología).
+[03:12:30] Consulta iniciada: García Herrera, María con Lucía López (Medicina general).
+[03:12:30] Consulta finalizada: García Díaz, María con Luis Soto.
+[03:12:30] Consulta iniciada: Cano Cano, María con Luis Soto (Oftalmología).
+[03:12:31] Consulta finalizada: Méndez Méndez, Diego con Mateo López.
+[03:12:32] Consulta finalizada: García Herrera, María con Lucía López.
+[03:12:32] Consulta iniciada: Aguilar Ruiz, Sofía con Diego Aguilar (Medicina general).
+[03:12:32] Consulta iniciada: Pérez Cano, Jorge con Mateo López (Dermatología).
+[03:12:32] Consulta finalizada: Cano Cano, María con Luis Soto.
+[03:12:32] Medicamento autorizado por Julia Soto para Cano Cano, María.
+[03:12:33] Consulta finalizada: Pérez Cano, Jorge con Mateo López.
+[03:12:33] Medicamento autorizado por Elena Torres para Pérez Cano, Jorge.
+[03:12:33] Consulta finalizada: Aguilar Ruiz, Sofía con Diego Aguilar.
+[03:12:33] Medicamento autorizado por Diego Díaz para Aguilar Ruiz, Sofía.
+[03:12:33] Consulta iniciada: Pérez Méndez, Pedro con Lucía López (Medicina general).
+[03:12:33] Consulta iniciada: Cano López, Sofía con Luis Soto (Oftalmología).
+[03:12:34] Consulta finalizada: Cano López, Sofía con Luis Soto.
+[03:12:34] Consulta finalizada: Pérez Méndez, Pedro con Lucía López.
+[03:12:34] Consulta iniciada: Cano Méndez, Carlos con Diego Aguilar (Medicina general).
+[03:12:34] Tratamiento iniciado: Ruiz Aguilar, Jorge con Mateo Herrera (Matutino).
+[03:12:35] Consulta finalizada: Cano Méndez, Carlos con Diego Aguilar.
+[03:12:35] Tratamiento iniciado: Torres López, Julia con Mateo Soto (Vespertino).
+[03:12:35] Tratamiento iniciado: García Díaz, María con Diego Torres (Matutino).
+[03:12:35] Tratamiento iniciado: Méndez Méndez, Diego con María Aguilar (Vespertino).
+[03:12:35] Tratamiento iniciado: García Herrera, María con Mateo Herrera (Matutino).
+[03:12:35] Alta directa sin tratamiento: Cano Zamora, Jorge.
+[03:12:35] Alta directa sin tratamiento: Cano Méndez, Carlos.
+[03:12:35] Tratamiento iniciado: Cano Cano, María con Diego Torres (Matutino).
+[03:12:35] Tratamiento iniciado: Pérez Cano, Jorge con María Aguilar (Vespertino).
+[03:12:35] Tratamiento iniciado: Aguilar Ruiz, Sofía con Mateo Soto (Vespertino).
+[03:12:35] Alta directa sin tratamiento: Cano López, Sofía.
+[03:12:35] Alta directa sin tratamiento: Pérez Méndez, Pedro.
+[03:12:36] Tratamiento finalizado y alta: Ruiz Aguilar, Jorge (Mateo Herrera).
+[03:12:36] Tratamiento finalizado y alta: Pérez Cano, Jorge (María Aguilar).
+[03:12:37] Tratamiento finalizado y alta: Torres López, Julia (Mateo Soto).
+[03:12:37] Tratamiento finalizado y alta: Aguilar Ruiz, Sofía (Mateo Soto).
+[03:12:37] Tratamiento finalizado y alta: García Díaz, María (Diego Torres).
+[03:12:37] Tratamiento finalizado y alta: Méndez Méndez, Diego (María Aguilar).
+[03:12:37] Tratamiento finalizado y alta: García Herrera, María (Mateo Herrera).
+[03:12:37] Tratamiento finalizado y alta: Cano Cano, María (Diego Torres).
+[03:12:37] Resumen de simulación: 12 de 12 paciente(s) atendido(s).
+
+--- Resumen de pacientes atendidos (12) ---
+ * Ruiz Aguilar, Jorge | Medicina general | EN_ALTA
+ * Torres López, Julia | Medicina general | EN_ALTA
+ * Cano Zamora, Jorge | Dermatología | EN_ALTA
+ * García Díaz, María | Oftalmología | EN_ALTA
+ * Méndez Méndez, Diego | Dermatología | EN_ALTA
+ * García Herrera, María | Medicina general | EN_ALTA
+ * Cano Cano, María | Oftalmología | EN_ALTA
+ * Aguilar Ruiz, Sofía | Medicina general | EN_ALTA
+ * Pérez Cano, Jorge | Dermatología | EN_ALTA
+ * Pérez Méndez, Pedro | Medicina general | EN_ALTA
+ * Cano López, Sofía | Oftalmología | EN_ALTA
+ * Cano Méndez, Carlos | Medicina general | EN_ALTA

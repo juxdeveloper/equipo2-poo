@@ -8,15 +8,27 @@ import modelo.pacientes.*;
 import modelo.personal.*;
 import modelo.sistema.Sistema;
 
-/** Menú para registrar, atender y supervisar un hospital. */
+/**
+ * Menú para registrar, atender y supervisar un hospital en modo gráfico o consola.
+ * Utiliza el constructor implícito por defecto sin parámetros.
+ */
 public class Main {
+    /** Escáner de lectura para las opciones introducidas en el modo consola. */
     private static final Scanner entrada = new Scanner(System.in);
+    /** Lista de hospitales creados o precargados durante la sesión en consola. */
     private static final List<Sistema> hospitales = new ArrayList<>();
+    /** Hospital seleccionado actualmente en el modo consola. */
     private static Sistema hospital;
+    /** Paciente seleccionado actualmente en el modo consola. */
     private static Paciente paciente;
+    /** Bandera que indica si el usuario canceló la operación actual ingresando {@code 0}. */
     private static boolean cancelado;
 
-    /** Inicia la interfaz gráfica o el modo consola con --cli. */
+    /**
+     * Inicia la interfaz gráfica Swing o el modo consola cuando se pasa {@code --cli}.
+     *
+     * @param args argumentos de línea de comandos; {@code --cli} activa el menú de consola
+     */
     public static void main(String[] args) {
         if (args.length > 0 && "--cli".equalsIgnoreCase(args[0])) { iniciarCli(); return; }
         javax.swing.SwingUtilities.invokeLater(() -> new controlador.ControladorHospital());
@@ -183,7 +195,12 @@ public class Main {
         }
     }
 
-    /** Lee texto; cero cancela la operación completa. */
+    /**
+     * Lee texto desde consola; ingresar {@code 0} cancela la operación completa.
+     *
+     * @param campo etiqueta descriptiva del dato solicitado
+     * @return texto capturado sin espacios extremos o {@code null} si se canceló o cerró la entrada
+     */
     private static String texto(String campo) {
         while (true) {
             System.out.print(campo + " (0 cancelar): ");
@@ -195,7 +212,14 @@ public class Main {
         }
     }
 
-    /** Pide un número válido y permite cancelar con cero. */
+    /**
+     * Pide un número entero válido dentro de un intervalo y permite cancelar con cero.
+     *
+     * @param campo etiqueta descriptiva del valor solicitado
+     * @param minimo límite inferior permitido (inclusive)
+     * @param maximo límite superior permitido (inclusive)
+     * @return número entero validado o {@code null} si la operación fue cancelada
+     */
     private static Integer numero(String campo, int minimo, int maximo) {
         while (true) {
             String textoLeido = texto(campo);
@@ -223,7 +247,14 @@ public class Main {
         }
     }
 
-    /** Selecciona una persona u hospital de una lista numerada. */
+    /**
+     * Selecciona una persona u hospital de una lista numerada.
+     *
+     * @param <T> tipo de elemento contenido en la lista
+     * @param lista lista de opciones disponibles
+     * @param campo nombre descriptivo del elemento a seleccionar
+     * @return elemento elegido o {@code null} si la lista está vacía o se cancela
+     */
     private static <T> T elegir(List<T> lista, String campo) {
         if (lista == null || lista.isEmpty()) {
             System.out.println("INFO : No hay registros disponibles.");
@@ -235,14 +266,18 @@ public class Main {
         return lista.get(sel - 1);
     }
 
-    /** Muestra el catálogo con sus identificadores reales. */
+    /** Muestra el catálogo de especialidades del hospital activo con sus identificadores reales. */
     private static void verEspecialidades() {
         if (hospital == null) return;
         for (Map.Entry<Integer, String> entrada : hospital.getEspecialidades().entrySet())
             System.out.println(entrada.getKey() + ". " + entrada.getValue());
     }
 
-    /** Elige un ID existente, aunque los números no sean consecutivos. */
+    /**
+     * Elige un ID de especialidad existente, aunque los números no sean consecutivos.
+     *
+     * @return identificador de especialidad seleccionado o {@code null} si no hay hospital activo o se cancela
+     */
     private static Integer especialidad() {
         if (hospital == null) return null;
         verEspecialidades();
@@ -254,6 +289,11 @@ public class Main {
         }
     }
 
+    /**
+     * Solicita una cédula profesional válida de al menos seis dígitos disponible en el hospital activo.
+     *
+     * @return cédula disponible o {@code null} si no hay hospital activo o se cancela
+     */
     private static Integer cedula() {
         if (hospital == null) return null;
         while (true) {
@@ -264,6 +304,11 @@ public class Main {
         }
     }
 
+    /**
+     * Crea un nuevo hospital, lo agrega a la lista de sesión y lo selecciona como activo.
+     *
+     * @param nombre nombre del nuevo hospital o {@code null} si la entrada fue cancelada
+     */
     private static void crearHospital(String nombre) {
         if (nombre == null) return;
         hospital = new Sistema(nombre);
@@ -271,6 +316,7 @@ public class Main {
         paciente = null;
     }
 
+    /** Solicita datos por consola y registra un médico general o especialista en el hospital activo. */
     private static void registrarMedico() {
         String nombre = texto("Nombre completo del médico");
         if (nombre == null) return;
@@ -282,6 +328,7 @@ public class Main {
         informar(medico.registroEnSistema(hospital));
     }
 
+    /** Solicita datos por consola y registra un enfermero especialista o jefe de enfermería. */
     private static void registrarEnfermero() {
         Integer tipo = numero("1. Enfermero especialista\n2. Jefe de enfermería\nTipo", 1, 2);
         if (tipo == null) return;
@@ -300,6 +347,7 @@ public class Main {
         else informar(true);
     }
 
+    /** Solicita datos por consola, registra un paciente y lo selecciona como paciente activo. */
     private static void registrarPaciente() {
         String nombre = texto("Apellidos y nombres del paciente");
         if (nombre == null) return;
@@ -317,6 +365,11 @@ public class Main {
         else { informar(false); }
     }
 
+    /**
+     * Obtiene el paciente activo en consola o muestra un mensaje de error si no hay selección.
+     *
+     * @return paciente activo o {@code null} si ninguno está seleccionado
+     */
     private static Paciente activo() {
         if (paciente == null) {
             System.out.println("ERROR : Selecciona un paciente con P o regístralo con 5.");
@@ -325,6 +378,11 @@ public class Main {
         return paciente;
     }
 
+    /**
+     * Permite elegir un jefe de enfermería registrado en el hospital activo.
+     *
+     * @return jefe de enfermería seleccionado o {@code null} si no hay hospital activo o se cancela
+     */
     private static JefeEnfermeria jefe() {
         if (hospital == null) return null;
         List<JefeEnfermeria> jefes = new ArrayList<>();
@@ -332,6 +390,7 @@ public class Main {
         return elegir(jefes, "Jefe de enfermería");
     }
 
+    /** Gestiona la asignación de tratamiento al paciente activo cuando se encuentra en consulta. */
     private static void tratar() {
         Paciente actual = activo();
         if (actual == null) return;
@@ -355,10 +414,21 @@ public class Main {
         }
     }
 
+    /**
+     * Imprime en consola un mensaje estándar de éxito o error según el resultado booleano.
+     *
+     * @param correcto {@code true} para mostrar confirmación; {@code false} para mostrar error
+     */
     private static void informar(boolean correcto) {
         System.out.println(correcto ? "INFO : Operación realizada." : "ERROR : No se pudo realizar: revisa especialidad, estado, cupo y registros.");
     }
 
+    /**
+     * Construye una descripción legible de un hospital, médico, enfermero u otro objeto.
+     *
+     * @param objeto instancia de {@code Sistema}, {@code Medico}, {@code Enfermero} u otro tipo
+     * @return cadena descriptiva para menús numerados
+     */
     private static String descripcion(Object objeto) {
         if (objeto instanceof Sistema) {
             Sistema sistema = (Sistema) objeto;
@@ -377,6 +447,11 @@ public class Main {
         return objeto.toString();
     }
 
+    /**
+     * Muestra en consola el detalle completo de un paciente, su personal y tratamiento.
+     *
+     * @param actual paciente cuya información se imprimirá
+     */
     private static void verPaciente(Paciente actual) {
         System.out.println(actual + " | Médico: " + (actual.getMedico() == null ? "Sin asignar" : actual.getMedico().getNombre())
                 + " | Enfermero: " + (actual.getEnfermero() == null ? "Sin asignar" : actual.getEnfermero().getNombre()));
@@ -386,6 +461,11 @@ public class Main {
         actual.verTratamiento();
     }
 
+    /**
+     * Lista en consola los pacientes ordenados alfabéticamente según configuración regional {@code es-MX}.
+     *
+     * @param pacientes lista de pacientes a ordenar y mostrar
+     */
     private static void listar(List<Paciente> pacientes) {
         List<Paciente> lista = new ArrayList<>(pacientes);
         Collator c = Collator.getInstance(Locale.forLanguageTag("es-MX"));

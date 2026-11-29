@@ -9,8 +9,11 @@ import vista.VentanaHospital;
 
 /** Controlador MVC que coordina la vista con el sistema hospitalario y su simulación. */
 public class ControladorHospital {
+    /** Sistema hospitalario activo administrado por el controlador. */
     private Sistema sistema;
+    /** Instancia de simulación concurrente asociada al sistema activo. */
     private SimulacionHospitalaria simulacion;
+    /** Ventana gráfica principal que muestra eventos, estado y mensajes. */
     private final VentanaHospital vista;
 
     /** Inicializa la ventana, precarga una demo aleatoria y enlaza los eventos de control. */
