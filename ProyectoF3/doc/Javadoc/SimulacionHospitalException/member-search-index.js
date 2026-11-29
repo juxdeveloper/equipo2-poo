@@ -1,0 +1,1 @@
+memberSearchIndex = [{"p":"modelo.excepciones","c":"SimulacionHospitalException","l":"serialVersionUID","k":"2"},{"p":"modelo.excepciones","c":"SimulacionHospitalException","l":"SimulacionHospitalException(String)","u":"%3Cinit%3E(java.lang.String)","k":"3"}];updateSearchResults();

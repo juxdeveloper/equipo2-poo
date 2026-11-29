@@ -1,0 +1,1 @@
+typeSearchIndex = [{"l":"All Classes and Interfaces","u":"allclasses-index.html","k":"18"},{"p":"modelo.simulacion","l":"SimulacionHospitalaria.Coordinador"},{"p":"modelo.simulacion","l":"SimulacionHospitalaria.Observador","k":"10"},{"p":"modelo.simulacion","l":"SimulacionHospitalaria"},{"p":"modelo.simulacion","l":"SimulacionHospitalaria.TareaPaciente"}];updateSearchResults();

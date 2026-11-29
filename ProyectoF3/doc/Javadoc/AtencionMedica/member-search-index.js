@@ -1,0 +1,1 @@
+memberSearchIndex = [{"p":"modelo.interfaces","c":"AtencionMedica","l":"darTratamiento(Paciente)","u":"darTratamiento(modelo.pacientes.Paciente)"}];updateSearchResults();

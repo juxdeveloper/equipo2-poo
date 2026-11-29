@@ -1,0 +1,1 @@
+typeSearchIndex = [{"l":"All Classes and Interfaces","u":"allclasses-index.html","k":"18"},{"p":"modelo.excepciones","l":"SimulacionHospitalException","k":"13"}];updateSearchResults();
