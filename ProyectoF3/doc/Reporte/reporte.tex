@@ -1,0 +1,422 @@
+\documentclass[letterpaper,12pt,oneside]{article}
+\usepackage[top=1in,bottom=1in,left=1.25in,right=1.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern,microtype,graphicx,caption,pdfpages}
+\usepackage{amsmath,amssymb,booktabs,tabularx,longtable,xcolor,adjustbox}
+\usepackage{needspace}
+\usepackage{pdflscape}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\numberwithin{figure}{section}
+\newcommand{\figura}[3]{%
+  \begin{figure}[htbp]
+    \centering
+    \IfFileExists{#1}{%
+      \includegraphics[width=\linewidth,height=.85\textheight,keepaspectratio]{#1}%
+    }{%
+      \fbox{\rule{0pt}{1.5in}\rule{.9\linewidth}{0pt}}%
+    }
+    \caption{#2}\label{#3}
+  \end{figure}%
+}
+\begin{document}
+\ifdefined\PortadaPDF
+  \includepdf[pages=1,fitpaper=false,pagecommand={\thispagestyle{empty}}]{\PortadaPDF}
+\else
+  \PackageError{reporte}{Falta definir PortadaPDF}{Inyecte la ruta privada de la portada convertida al compilar.}
+\fi
+\tableofcontents
+\clearpage
+
+\section{Introducción}
+
+\needspace{5\baselineskip}
+\subsection{Planteamiento del problema}
+La evolución del simulador de sistema hospitalario autónomo hacia su tercera etapa exige superar la ejecución secuencial en consola para modelar de manera realista la atención simultánea de múltiples pacientes por parte de médicos, enfermeros y jefatura de enfermería, preservando las restricciones de especialidad, capacidad máxima de asignación y orden estricto entre consulta y tratamiento. Sin un control adecuado de concurrencia, los accesos paralelos a las colas de pacientes, estados de atención y registros cronológicos pueden producir condiciones de carrera e inconsistencias en el sistema, mientras que la ausencia de excepciones específicas impediría aislar fallos como asignaciones incompatibles, sobrecupo de personal, disparos duplicados de simulación o errores de escritura en disco. Asimismo, acoplar la lógica clínica con la interfaz gráfica bloquearía la interacción del usuario durante la ejecución y dificultaría la generación íntegra y verificable de bitácoras en archivos de texto tras concluir la atención.
+
+\needspace{5\baselineskip}
+\subsection{Motivación}
+Integrar el diseño orientado a objetos con programación concurrente, manejo estructurado de excepciones, persistencia de archivos y el patrón arquitectónico Modelo-Vista-Controlador permite transformar un prototipo académico en una aplicación robusta, mantenible y observable en tiempo real. La incorporación de diagramas UML actualizados para clases y secuencias concurrentes facilita validar la cohesión entre paquetes antes y durante la codificación, mientras que Java Swing ofrece un entorno visual claro para supervisar acontecimientos conforme ocurren sin comprometer las reglas de negocio del dominio hospitalario. De esta manera, se consolida la comprensión práctica de mecanismos esenciales del lenguaje Java para construir sistemas interactivos confiables capaces de responder ante fallos operativos y dejar trazabilidad completa de cada simulación ejecutada.
+
+\needspace{5\baselineskip}
+\subsection{Objetivos}
+El objetivo general de esta tercera etapa consiste en evolucionar el simulador hospitalario mediante la aplicación conjunta de modelado UML, excepciones propias en Java, persistencia de bitácoras en archivos de texto, ejecución concurrente con hilos sincronizados y arquitectura Modelo-Vista-Controlador con interfaz gráfica en Java Swing. Como objetivos específicos se plantea actualizar los diagramas de clases y de secuencia contemplando relaciones, multiplicidades, visibilidades y actividad concurrente; implementar al menos dos clases de excepciones personalizadas junto con bloques \texttt{try}, \texttt{catch}, \texttt{finally}, \texttt{throw} y \texttt{throws} para contener anomalías operativas; coordinar consultas y tratamientos paralelos garantizando exclusión mutua, respeto a capacidades y secuencia clínica por paciente; generar archivos de bitácora \texttt{.txt} cronológicos únicamente al concluir la simulación; y desacoplar completamente el Modelo de la Vista mediante un Controlador que mantenga responsiva la ventana principal.
+
+\section{Marco Teórico}
+
+\needspace{4\baselineskip}
+\subsection{Modelado UML orientado a concurrencia}
+El Lenguaje Unificado de Modelado (UML, versión 2.5.1) establece una notación estándar para especificar, visualizar y documentar la estructura y el comportamiento de sistemas orientados a objetos \cite{omguml}. En el plano estructural, el diagrama de clases describe clasificadores, atributos, operaciones con sus niveles de visibilidad (\texttt{public}, \texttt{private}, \texttt{protected} y paquete), clases abstractas, interfaces y relaciones de asociación, dependencia, generalización y realización con sus respectivas multiplicidades. En el plano conductual, el diagrama de secuencia representa el intercambio cronológico de mensajes entre líneas de vida mediante ocurrencias de ejecución y fragmentos combinados; en particular, el operador \texttt{par} permite modelar explícitamente regiones de ejecución concurrente o paralela entre múltiples actores del sistema sin imponer un orden rígido entre ramas independientes, mientras que \texttt{critical}, \texttt{alt} y \texttt{opt} expresan exclusión mutua y ramificaciones condicionales \cite{omguml}.
+
+\needspace{4\baselineskip}
+\subsection{Manejo de excepciones y organización en paquetes en Java}
+De acuerdo con la especificación del lenguaje Java \cite{javajls} y la documentación oficial de excepciones \cite{oracleexc}, una excepción es un evento que altera el flujo normal de instrucciones durante la ejecución de un programa. La jerarquía parte de \texttt{Throwable} y se divide en errores graves del entorno (\texttt{Error}) y condiciones recuperables (\texttt{Exception}), distinguiendo entre excepciones verificadas (\textit{checked}), que heredan de \texttt{Exception} y deben declararse con \texttt{throws} o atenderse en el invocador, y excepciones no verificadas (\textit{unchecked}) derivadas de \texttt{RuntimeException} \cite{javajls,oracleexc}. El lenguaje articula su tratamiento mediante los bloques \texttt{try} para delimitar código susceptible de fallo, \texttt{catch} para capturar e identificar la anomalía mediante su tipo, \texttt{finally} para garantizar acciones de limpieza o cierre con independencia de si ocurrió error, y \texttt{throw} para lanzar explícitamente instancias de excepciones estándar o clases propias definidas para el dominio de aplicación \cite{oracleexc}. Complementariamente, la agrupación mediante sentencias \texttt{package}, directivas \texttt{import} y nombres completamente calificados (\textit{Fully Qualified Names}) evita colisiones de identificadores y delimita fronteras arquitectónicas entre módulos \cite{javajls}.
+
+\needspace{4\baselineskip}
+\subsection{Manejo de archivos, flujos y NIO.2 para bitácoras}
+La persistencia de registros en archivos de texto requiere operaciones de entrada/salida que aseguren tanto la integridad secuencial de los datos como la liberación oportuna de los descriptores del sistema operativo \cite{oraclenio}. El paquete \texttt{java.nio.file} (NIO.2) introduce la interfaz \texttt{Path} para representar rutas independientes de la plataforma y la clase utilitaria \texttt{Files} para crear directorios y escribir contenido textual mediante opciones explícitas de apertura como \texttt{StandardOpenOption.CREATE} y \texttt{StandardOpenOption.TRUNCATE\_EXISTING} \cite{oraclenio}. Cuando se emplean flujos clásicos de \texttt{java.io} o utilidades de NIO.2, las operaciones de creación y escritura pueden lanzar \texttt{IOException}, por lo cual deben resguardarse con manejo de excepciones y garantizar el cierre seguro de recursos al concluir la escritura o ante fallos intermedios \cite{oraclenio}.
+
+\needspace{4\baselineskip}
+\subsection{Programación concurrente con hilos y sincronización}
+En Java, la concurrencia a nivel de aplicación se implementa mediante hilos de ejecución representados por la clase \texttt{Thread} o encapsulando la lógica de trabajo en la interfaz funcional \texttt{Runnable} \cite{oracleconc}. Debido a que varios hilos comparten el mismo espacio de memoria y pueden acceder simultáneamente a colecciones o estados mutables, pueden surgir condiciones de carrera e inconsistencias si las secciones críticas no se protegen adecuadamente \cite{oracleconc}. Para preservar la invariante de los objetos compartidos, el lenguaje provee monitores intrínsecos asociados a la palabra clave \texttt{synchronized} ---aplicable a métodos o bloques sobre un objeto candado---, garantizando exclusión mutua y visibilidad de memoria entre hilos, además de mecanismos de coordinación y espera controlada como \texttt{wait}, \texttt{notifyAll}, \texttt{join} e interrupción mediante \texttt{InterruptedException} \cite{javajls,oracleconc}.
+
+\needspace{4\baselineskip}
+\subsection{Patrón Modelo-Vista-Controlador (MVC) e interfaz en Java Swing}
+El patrón arquitectónico Modelo-Vista-Controlador (MVC) divide una aplicación interactiva en tres responsabilidades desacopladas: el Modelo encapsula el estado, las reglas de negocio y la persistencia del dominio sin depender de bibliotecas gráficas; la Vista presenta la información al usuario y expone eventos de interacción sin contener lógica operativa; y el Controlador interpreta las acciones recibidas desde la Vista, invoca las operaciones del Modelo y actualiza los componentes visuales correspondientes \cite{oracleswing}. En Java Swing, todos los componentes gráficos (\texttt{JFrame}, \texttt{JPanel}, \texttt{JButton}, \texttt{JTextArea}, \texttt{JScrollPane}, \texttt{JLabel}, \texttt{JProgressBar}, \texttt{JOptionPane}) deben construirse y modificarse exclusivamente dentro del hilo de despacho de eventos (\textit{Event Dispatch Thread}, EDT) \cite{oracleswing}. En consecuencia, las tareas prolongadas o concurrentes deben ejecutarse en hilos secundarios y despachar sus actualizaciones visuales hacia el EDT mediante \texttt{SwingUtilities.invokeLater}, evitando congelar la interfaz durante la simulación \cite{oracleswing}.
+
+\needspace{11\baselineskip}
+\section{Desarrollo}
+
+\needspace{4\baselineskip}
+\subsection{Investigación académica y reservas de evidencia}
+Para fundamentar conceptualmente la tercera etapa del proyecto, se formuló la consulta común de investigación académica almacenada en \texttt{query.txt} (109 palabras en español, sin introducción ni despedida), dirigida a explicar de forma integrada cinco ejes: modelado UML de clases y secuencias concurrentes, definición y propagación de excepciones propias mediante \texttt{try}, \texttt{catch}, \texttt{finally}, \texttt{throw} y \texttt{throws}, registro persistente de bitácoras en archivos de texto con cierre seguro de flujos, ejecución concurrente mediante \texttt{Thread}/\texttt{Runnable} y sincronización, y aplicación del patrón MVC en Java Swing sin bloquear la interfaz gráfica.
+
+Conforme a la distribución del equipo, corresponden seis capturas individuales asociadas a cada integrante: 1 Alan (Figura~\ref{fig:inv1}), 2 Zoé (Figura~\ref{fig:inv2}), 3 Luis (Figura~\ref{fig:inv3}), 4 Joseph (Figura~\ref{fig:inv4}), 5 Hanniel (Figura~\ref{fig:inv5}) y 6 Alex (Figura~\ref{fig:inv6}). Al momento de consolidar este reporte, ninguna de las capturas \texttt{1.png} a \texttt{6.png} se encuentra disponible en la carpeta de evidencias. Por rigor académico, no se simulan respuestas ni se atribuyen posturas o acuerdos a los integrantes; en su lugar, se mantienen los seis marcos vacíos declarando su estado pendiente y se presenta una síntesis conceptual sustentada exclusivamente en las fuentes primarias consultadas.
+
+\figura{../Capturas/1.png}{Investigación individual 1 --- Alan (pendiente de entrega).}{fig:inv1}
+\figura{../Capturas/2.png}{Investigación individual 2 --- Zoé (pendiente de entrega).}{fig:inv2}
+\figura{../Capturas/3.png}{Investigación individual 3 --- Luis (pendiente de entrega).}{fig:inv3}
+\figura{../Capturas/4.png}{Investigación individual 4 --- Joseph (pendiente de entrega).}{fig:inv4}
+\figura{../Capturas/5.png}{Investigación individual 5 --- Hanniel (pendiente de entrega).}{fig:inv5}
+\figura{../Capturas/6.png}{Investigación individual 6 --- Alex (pendiente de entrega).}{fig:inv6}
+
+Debido a la ausencia de las seis respuestas individuales, no resulta posible establecer una comparación empírica entre ejemplos o criterios aportados por los integrantes; esta limitación metodológica queda asentada para su actualización en cuanto las capturas sean entregadas. Desde el plano teórico verificado \cite{omguml,javajls,oracleexc,oraclenio,oracleconc,oracleswing}, la convergencia de los cinco pilares investigados se traduce en una arquitectura estratificada: el modelado UML delimita relaciones, multiplicidades y fragmentos concurrentes \cite{omguml}; los monitores intrínsecos resguardan el estado compartido de médicos, enfermeros y pacientes durante la ejecución en hilos \cite{oracleconc}; las anomalías clínicas y de entrada/salida en NIO.2 se canalizan mediante excepciones verificadas propias y bloques \texttt{try-catch-finally} \cite{oracleexc,oraclenio}; y el Controlador enlaza las notificaciones del Modelo con \texttt{SwingUtilities.invokeLater} para preservar tanto la responsividad de la Vista como su independencia respecto de las reglas hospitalarias \cite{oracleswing}.
+
+\needspace{4\baselineskip}
+\subsection{Arquitectura MVC y organización en paquetes}
+El sistema se estructura en 18 archivos fuente Java que compilan en 23 tipos ejecutables (incluyendo enumeraciones, interfaces y clases internas/anónimas) distribuidos estrictamente bajo el patrón Modelo-Vista-Controlador. Esta organización garantiza la separación de responsabilidades exigida:
+\begin{itemize}
+  \item \textbf{Modelo} (paquetes \texttt{modelo.interfaces}, \texttt{modelo.sistema}, \texttt{modelo.pacientes}, \texttt{modelo.personal}, \texttt{modelo.simulacion}, \texttt{modelo.archivos} y el paquete \texttt{modelo.excepciones}): concentra toda la lógica del dominio hospitalario, el estado de los pacientes (\texttt{EN\_ESPERA}, \texttt{EN\_CONSULTA}, \texttt{EN\_TRATAMIENTO}, \texttt{EN\_ALTA}), las validaciones de especialidad y cupo, los hilos concurrentes de simulación y la persistencia de la bitácora. Ninguna clase del Modelo importa ni referencia componentes de \texttt{javax.swing} o \texttt{java.awt}.
+  \item \textbf{Vista} (paquete \texttt{vista}): contiene únicamente a \texttt{VentanaHospital}, subclase de \texttt{JFrame}, encargada de disponer barra de menú, encabezado informativo, botones (\texttt{Iniciar simulación} y \texttt{Generar bitácora}), área de texto no editable dentro de un \texttt{JScrollPane}, etiqueta de estado, \texttt{JProgressBar}, contador de pacientes y diálogos \texttt{JOptionPane}. Carece de reglas de negocio y expone únicamente métodos receptores de eventos (\texttt{onIniciar}, \texttt{onGenerarBitacora}, \texttt{onNuevaDemo}) y actualizadores visuales.
+  \item \textbf{Controlador} (paquete \texttt{controlador}): aloja a \texttt{ControladorHospital}, responsable de enlazar los botones y el menú de \texttt{VentanaHospital} con \texttt{Sistema} y \texttt{SimulacionHospitalaria}, implementar la interfaz \texttt{Observador} mediante una clase anónima y despachar cada evento, avance de progreso, cierre o error hacia el EDT con \texttt{SwingUtilities.invokeLater}.
+  \item \textbf{Punto de entrada} (paquete por defecto): \texttt{Main} permite iniciar la interfaz gráfica Swing mediante \texttt{SwingUtilities.invokeLater} o ejecutar el modo interactivo de consola cuando se invoca con el argumento \texttt{-{}-cli}.
+\end{itemize}
+
+La Tabla~\ref{tab:mvc} resume la distribución de paquetes, clases y su papel arquitectónico dentro del proyecto.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
+\caption{Distribución de clases y tipos compilados dentro del patrón MVC.}\label{tab:mvc}\\
+\toprule
+\textbf{Paquete / Capa} & \textbf{Clase / Tipo} & \textbf{Responsabilidad principal} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Paquete / Capa} & \textbf{Clase / Tipo} & \textbf{Responsabilidad principal} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+(default) / Entrada & \texttt{Main} & Arranque en modo GUI Swing o consola (\texttt{-{}-cli}). \\
+\texttt{controlador} / C & \texttt{ControladorHospital} y \texttt{\$1} & Coordina \texttt{VentanaHospital}, \texttt{Sistema} y \texttt{SimulacionHospitalaria} vía \texttt{Observador}. \\
+\texttt{vista} / V & \texttt{VentanaHospital} & Interfaz Swing (\texttt{JFrame}) sin reglas de negocio. \\
+\texttt{modelo.interfaces} / M & \texttt{AtencionMedica} & Contrato \texttt{darTratamiento(Paciente)}. \\
+\texttt{modelo.sistema} / M & \texttt{Sistema} & Catálogo, registro, validaciones y generación de escenario demo. \\
+\texttt{modelo.pacientes} / M & \texttt{Paciente}, \texttt{Estado}, \texttt{PacienteGeneral}, \texttt{PacienteEspecialidad} & Jerarquía clínica de pacientes y ciclo de estados. \\
+\texttt{modelo.personal} / M & \texttt{Medico}, \texttt{MedicoGeneral}, \texttt{MedicoEspecialista} & Atención médica en consulta (máx. 10 asignados, 1 consulta activa). \\
+\texttt{modelo.personal} / M & \texttt{Enfermero}, \texttt{EnfermeroEspecialista}, \texttt{JefeEnfermeria} & Tratamientos simultáneos (máx. 3), supervisión y autorización de fármacos. \\
+\texttt{modelo.simulacion} / M & \texttt{SimulacionHospitalaria}, \texttt{Observador}, \texttt{Coordinador}, \texttt{TareaPaciente} & Orquestación concurrente, exclusión mutua y notificación de eventos. \\
+\texttt{modelo.archivos} / M & \texttt{Bitacora} & Registro cronológico sincronizado y persistencia en archivo \texttt{.txt}. \\
+\texttt{modelo.excepciones} / M & \texttt{AsignacionHospital\allowbreak Exception}, \texttt{SimulacionHospital\allowbreak Exception} & Excepciones verificadas propias del dominio y del ciclo de simulación. \\
+\end{longtable}
+
+\needspace{4\baselineskip}
+\subsection{Modelado UML, jerarquías, polimorfismo y relaciones}
+El modelo estructural completo del proyecto se conserva en el diagrama maestro \texttt{uml\_global.png} y en los diagramas individuales por clase dentro de \texttt{doc/Diagramas/}. Con el fin de asegurar una tipografía efectiva igual o superior a $10\,\text{pt}$ tras la inserción en formato carta, este documento incorpora las 11 vistas UML complementarias, los 5 diagramas de secuencia divididos por escenario y los 8 diagramas de flujo representativos de las clases centrales, cuya escala efectiva calculada se detalla en la Tabla~\ref{tab:escalas}.
+
+En la capa de control y entrada, la Figura~\ref{fig:umlmvccontrol} ilustra la relación de creación entre \texttt{Main}, \texttt{ControladorHospital} y su observador anónimo \texttt{ControladorHospital\$1}, mientras que la Figura~\ref{fig:umlmvcvista} muestra los componentes Swing encapsulados en \texttt{VentanaHospital}. En el núcleo del dominio, la Figura~\ref{fig:umlnucleo} detalla a \texttt{Sistema}, la Figura~\ref{fig:umlsimulacion} presenta la composición de \texttt{SimulacionHospitalaria} con \texttt{Coordinador} y \texttt{TareaPaciente} junto con su asociación al \texttt{Observador}, y la Figura~\ref{fig:umlbitacora} muestra la dependencia entre \texttt{Bitacora} y \texttt{SimulacionHospitalException}.
+
+Las jerarquías de herencia y polimorfismo quedan representadas en las figuras siguientes: la Figura~\ref{fig:umlmedicos} expone la clase abstracta \texttt{Medico} (implementando \texttt{AtencionMedica}) y sus subclases \texttt{MedicoGeneral} y \texttt{MedicoEspecialista}; la Figura~\ref{fig:umlenfermerobase} y la Figura~\ref{fig:umlenfermeriaequipo} muestran la base abstracta \texttt{Enfermero} junto con \texttt{EnfermeroEspecialista} y \texttt{JefeEnfermeria}; la Figura~\ref{fig:umlpacientebase} y la Figura~\ref{fig:umlpacientessub} describen la clase abstracta \texttt{Paciente}, su enumeración interna \texttt{Paciente\$Estado} y las subclases \texttt{PacienteGeneral} y \texttt{PacienteEspecialidad}; finalmente, la Figura~\ref{fig:umlexcepciones} documenta las dos excepciones propias heredando de \texttt{Exception}.
+
+A través de estas jerarquías se ejerce polimorfismo tanto por enlace dinámico como por sobrecarga:
+\begin{itemize}
+  \item \textbf{Enlace dinámico y polimorfismo de inclusión}: \texttt{AtencionMedica} define \texttt{darTratamiento(Paciente)}, implementado de forma diferenciada por \texttt{Medico} y \texttt{Enfermero}, y redefinido en \texttt{JefeEnfermeria} para impedir que la jefatura administre tratamientos directos. Asimismo, \texttt{Paciente.getEspecialidad()} y \texttt{Paciente.buscarMedico()} se especializan en \texttt{PacienteGeneral} (especialidad $0$) y \texttt{PacienteEspecialidad}, mientras que \texttt{Medico.solicitarPaciente()} y \texttt{Enfermero.puedeAtender(Paciente)} discriminan compatibilidad clínica en tiempo de ejecución.
+  \item \textbf{Sobrecarga de métodos}: \texttt{Sistema.asignarPaciente} sobrecarga variantes para \texttt{PacienteGeneral}, \texttt{PacienteEspecialidad}, \texttt{MedicoGeneral}, \texttt{MedicoEspecialista} y \texttt{Paciente}; de forma análoga, \texttt{Enfermero.setTurno} ofrece una firma simple y otra supervisada por \texttt{JefeEnfermeria}.
+  \item \textbf{Multiplicidades y restricciones estructurales}: \texttt{Sistema} agrega listas de \texttt{Medico}, \texttt{Enfermero} (admitiendo como máximo dos \texttt{JefeEnfermeria} por área) y \texttt{Paciente}; cada \texttt{Medico} mantiene una agregación acotada a $0..10$ pacientes y una asociación \texttt{enConsulta} de multiplicidad $0..1$; cada \texttt{Enfermero} atiende como máximo $0..3$ pacientes simultáneamente; y \texttt{SimulacionHospitalaria} mantiene una composición $1$ a $1$ con \texttt{Bitacora}.
+\end{itemize}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.50\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}@{}}
+\caption{Dimensiones y tamaño tipográfico efectivo calculado para los diagramas insertados.}\label{tab:escalas}\\
+\toprule
+\textbf{Diagrama} & \textbf{Disposición} & \textbf{Ancho render.} & \textbf{Fuente ef.} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Diagrama} & \textbf{Disposición} & \textbf{Ancho render.} & \textbf{Fuente ef.} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{uml\_vista\_mvc\_control.png} & Horizontal (+20\,\% alt.) & $648.0\,\text{pt}$ & $11.12\,\text{pt}$ \\
+\texttt{uml\_vista\_mvc\_vista.png} & Vertical (+20\,\% alt.) & $432.0\,\text{pt}$ & $11.60\,\text{pt}$ \\
+\texttt{uml\_vista\_nucleo.png} & Vertical (+20\,\% alt.) & $402.0\,\text{pt}$ & $11.62\,\text{pt}$ \\
+\texttt{uml\_vista\_simulacion.png} & Horizontal (+20\,\% alt.) & $648.0\,\text{pt}$ & $10.74\,\text{pt}$ \\
+\texttt{uml\_vista\_bitacora.png} & Horizontal carta & $648.0\,\text{pt}$ & $10.74\,\text{pt}$ \\
+\texttt{uml\_vista\_medicos.png} & Horizontal (+20\,\% alt.) & $648.0\,\text{pt}$ & $10.64\,\text{pt}$ \\
+\texttt{uml\_vista\_enfermero\_base.png} & Vertical (+20\,\% alt.) & $432.0\,\text{pt}$ & $12.63\,\text{pt}$ \\
+\texttt{uml\_vista\_enfermeria\_equipo.png} & Horizontal (+20\,\% alt. rot.) & $772.3\,\text{pt}$ & $10.80\,\text{pt}$ \\
+\texttt{uml\_vista\_paciente\_base.png} & Vertical (+20\,\% alt.) & $405.9\,\text{pt}$ & $12.99\,\text{pt}$ \\
+\texttt{uml\_vista\_pacientes\_sub.png} & Horizontal carta & $648.0\,\text{pt}$ & $11.89\,\text{pt}$ \\
+\texttt{uml\_vista\_excepciones.png} & Horizontal carta & $648.0\,\text{pt}$ & $11.36\,\text{pt}$ \\
+\texttt{secuencia\_inicio\_simulacion\_p1.png} & Horizontal (+20\,\% alt.) & $648.0\,\text{pt}$ & $9.86$--$10.75\,\text{pt}$ \\
+\texttt{secuencia\_inicio\_simulacion\_p2.png} & Horizontal (+20\,\% alt.) & $648.0\,\text{pt}$ & $10.44$--$11.39\,\text{pt}$ \\
+\texttt{secuencia\_consulta\_p1.png} & Horizontal (+20\,\% alt.) & $648.0\,\text{pt}$ & $9.98$--$10.89\,\text{pt}$ \\
+\texttt{secuencia\_consulta\_p2.png} & Horizontal (+20\,\% alt.) & $648.0\,\text{pt}$ & $9.94$--$10.84\,\text{pt}$ \\
+\texttt{secuencia\_generacion\_bitacora.png} & Horizontal (+20\,\% alt.) & $648.0\,\text{pt}$ & $9.86$--$10.75\,\text{pt}$ \\
+\texttt{flujo\_ControladorHospital.png} & Vertical carta & $432.0\,\text{pt}$ & $12.51\,\text{pt}$ \\
+\texttt{flujo\_Sistema.png} & Vertical carta & $418.1\,\text{pt}$ & $12.01\,\text{pt}$ \\
+\texttt{flujo\_SimulacionHospitalaria.png} & Vertical carta & $432.0\,\text{pt}$ & $12.51\,\text{pt}$ \\
+\texttt{flujo\_Bitacora.png} & Vertical carta & $432.0\,\text{pt}$ & $12.51\,\text{pt}$ \\
+\texttt{flujo\_Paciente.png} & Vertical carta & $432.0\,\text{pt}$ & $12.51\,\text{pt}$ \\
+\texttt{flujo\_Medico.png} & Vertical carta & $432.0\,\text{pt}$ & $12.51\,\text{pt}$ \\
+\texttt{flujo\_Enfermero.png} & Vertical carta & $429.4\,\text{pt}$ & $12.43\,\text{pt}$ \\
+\texttt{flujo\_JefeEnfermeria.png} & Vertical carta & $432.0\,\text{pt}$ & $12.51\,\text{pt}$ \\
+\end{longtable}
+
+\clearpage
+\paperwidth=10.2in
+\pdfpagewidth=10.2in
+\newgeometry{top=1in,bottom=1in,left=1.25in,right=1.25in}
+\begin{landscape}
+\figura{../Diagramas/uml_vista_mvc_control.png}{Vista UML de punto de entrada y controlador en la arquitectura MVC.}{fig:umlmvccontrol}
+\end{landscape}
+\clearpage
+\paperwidth=8.5in
+\pdfpagewidth=8.5in
+\paperheight=13.2in
+\pdfpageheight=13.2in
+\newgeometry{top=1in,bottom=1in,left=1.25in,right=1.25in}
+\figura{../Diagramas/uml_vista_mvc_vista.png}{Vista UML de la interfaz gráfica \texttt{VentanaHospital} en el patrón MVC.}{fig:umlmvcvista}
+\clearpage
+\figura{../Diagramas/uml_vista_nucleo.png}{Vista UML del núcleo del modelo correspondiente a la clase \texttt{Sistema}.}{fig:umlnucleo}
+\clearpage
+\paperheight=11in
+\pdfpageheight=11in
+\paperwidth=10.2in
+\pdfpagewidth=10.2in
+\newgeometry{top=1in,bottom=1in,left=1.25in,right=1.25in}
+\begin{landscape}
+\figura{../Diagramas/uml_vista_simulacion.png}{Vista UML del subsistema de simulación concurrente y patrón observador.}{fig:umlsimulacion}
+\end{landscape}
+\clearpage
+\paperwidth=8.5in
+\pdfpagewidth=8.5in
+\restoregeometry
+\begin{landscape}
+\figura{../Diagramas/uml_vista_bitacora.png}{Vista UML del módulo de bitácora y su dependencia de excepción.}{fig:umlbitacora}
+\end{landscape}
+\clearpage
+\paperwidth=10.2in
+\pdfpagewidth=10.2in
+\newgeometry{top=1in,bottom=1in,left=1.25in,right=1.25in}
+\begin{landscape}
+\figura{../Diagramas/uml_vista_medicos.png}{Vista UML de la jerarquía de médicos y realización de \texttt{AtencionMedica}.}{fig:umlmedicos}
+\end{landscape}
+\clearpage
+\paperwidth=8.5in
+\pdfpagewidth=8.5in
+\paperheight=13.2in
+\pdfpageheight=13.2in
+\newgeometry{top=1in,bottom=1in,left=1.25in,right=1.25in}
+\figura{../Diagramas/uml_vista_enfermero_base.png}{Vista UML de la clase abstracta \texttt{Enfermero} y su contrato de atención.}{fig:umlenfermerobase}
+\clearpage
+\begin{landscape}
+\figura{../Diagramas/uml_vista_enfermeria_equipo.png}{Vista UML de especialización y supervisión en el equipo de enfermería.}{fig:umlenfermeriaequipo}
+\end{landscape}
+\clearpage
+\figura{../Diagramas/uml_vista_paciente_base.png}{Vista UML de la clase abstracta \texttt{Paciente} y su enumeración de estado.}{fig:umlpacientebase}
+\clearpage
+\paperheight=11in
+\pdfpageheight=11in
+\restoregeometry
+\begin{landscape}
+\figura{../Diagramas/uml_vista_pacientes_sub.png}{Vista UML de las subclases \texttt{PacienteGeneral} y \texttt{PacienteEspecialidad}.}{fig:umlpacientessub}
+\clearpage
+\figura{../Diagramas/uml_vista_excepciones.png}{Vista UML de la jerarquía de excepciones propias del sistema hospitalario.}{fig:umlexcepciones}
+\end{landscape}
+\clearpage
+
+\needspace{4\baselineskip}
+\subsection{Manejo de excepciones propias y organización de paquetes}
+El control de fallos se sustenta en dos excepciones verificadas (\textit{checked}) propias ubicadas en el paquete \texttt{modelo.excepciones}:
+\begin{enumerate}
+  \item \texttt{AsignacionHospitalException}: modela violaciones a las reglas clínicas y de capacidad del dominio hospitalario. Se lanza mediante \texttt{throw} y se declara con \texttt{throws} en \texttt{Sistema.\allowbreak asignarMedicoValidado}, \texttt{Sistema.\allowbreak asignarEnfermeroValidado} y \texttt{SimulacionHospitalaria.\allowbreak elegirMedico} cuando la especialidad del profesional no coincide con la del paciente, cuando un \texttt{JefeEnfermeria} intenta administrar tratamiento directo, cuando el médico alcanza $10$ pacientes asignados o cuando un enfermero alcanza $3$ tratamientos simultáneos.
+  \item \texttt{SimulacionHospitalException}: encapsula errores del ciclo de vida de la simulación y de la persistencia de registros. Se propaga desde \texttt{SimulacionHospitalaria.\allowbreak iniciar}, \texttt{SimulacionHospitalaria.\allowbreak generarBitacora} y \texttt{Bitacora.\allowbreak guardarArchivo} ante intentos de iniciar una simulación mientras otra sigue activa, solicitudes prematuras de bitácora antes del cierre de la corrida o fallos de entrada/salida (\texttt{IOException}) al crear directorios y escribir el archivo en disco.
+\end{enumerate}
+
+El empleo de \texttt{try}, \texttt{catch}, \texttt{finally}, \texttt{throw} y \texttt{throws} cubre todas las situaciones críticas sin provocar terminaciones abruptas. En particular, \texttt{Bitacora.\allowbreak guardarArchivo} utiliza un bloque \texttt{try-catch-finally} donde una bandera booleana verifica el éxito de la escritura: si ocurre \texttt{IOException}, el bloque \texttt{catch} la envuelve en \texttt{SimulacionHospital\allowbreak Exception} y el bloque \texttt{finally} deja constancia en memoria del intento fallido de guardado. Asimismo, en \texttt{TareaPaciente.run}, el bloque \texttt{catch (InterruptedException)} restablece la bandera de interrupción del hilo, libera al médico o enfermero si el paciente quedó en consulta o tratamiento, notifica a los hilos en espera sobre \texttt{sistema} y reporta el error al observador. Por su parte, la estructura de paquetes utiliza \texttt{package} e \texttt{import} explícitos y recurre a nombres completamente calificados (\textit{Fully Qualified Names}) como \texttt{modelo.\allowbreak excepciones.\allowbreak AsignacionHospital\allowbreak Exception} en las declaraciones de contratos y manejo de errores entre capas.
+
+\needspace{4\baselineskip}
+\subsection{Concurrencia, sincronización y persistencia de bitácoras}
+La simulación concurrente emplea hilos de Java respaldados por implementaciones de \texttt{Runnable} en \texttt{SimulacionHospitalaria}:
+\begin{itemize}
+  \item \textbf{Hilo coordinador (\texttt{Coordinador})}: ejecuta en segundo plano bajo el nombre \texttt{Coordinador-Simulacion}, registra la apertura de bitácora, el listado inicial de médicos, enfermeros especialistas, pacientes en espera y la supervisión de equipos por cada \texttt{JefeEnfermeria} (\texttt{verEquipo()}), instancia un hilo \texttt{Paciente-<nombre>} (\texttt{TareaPaciente}) por cada paciente del escenario y espera la conclusión de todos mediante \texttt{Thread.join()}. Solo tras finalizar todos los hilos de atención marca la hora de cierre en \texttt{Bitacora}, actualiza las banderas de estado bajo \texttt{lockEstado} y notifica \texttt{alFinalizar()}.
+  \item \textbf{Hilos de atención (\texttt{TareaPaciente})}: permiten que múltiples médicos atiendan consultas en paralelo y que múltiples enfermeros administren tratamientos concurrentemente, simulando duraciones reales mediante pausas aleatorias ($700$ a $1399\,\text{ms}$ para consulta y $900$ a $1799\,\text{ms}$ para tratamiento).
+  \item \textbf{Sincronización y exclusión mutua}: el candado privado \texttt{lockEstado} protege las transiciones globales \texttt{enEjecucion}, \texttt{finalizada} y \texttt{atendidos}; el monitor sobre \texttt{sistema} serializa la asignación de médicos ($<10$) y enfermeros ($<3$) usando \texttt{wait()} cuando no hay cupo disponible y \texttt{notifyAll()} al dar de alta a un paciente; el monitor sobre cada instancia de \texttt{Medico} asegura mediante \texttt{while (m.getEnConsulta() != null) m.wait()} que cada médico realice una sola consulta a la vez; y los métodos \texttt{synchronized} en \texttt{Paciente} y \texttt{Bitacora} impiden que un paciente esté simultáneamente en consulta y tratamiento y aseguran el orden cronológico de los eventos.
+\end{itemize}
+
+En materia de archivos, \texttt{Bitacora} acumula eventos formateados con marca horaria \texttt{[HH:mm:ss]} en memoria de manera sincronizada y, únicamente cuando \texttt{inicio != null} y \texttt{fin != null}, \texttt{guardarArchivo} crea el directorio \texttt{test/bitacoras} y escribe con \texttt{Files.writeString} (NIO.2, opciones \texttt{CREATE} y \texttt{TRUNCATE\_EXISTING}) un archivo distintivo denominado \texttt{bitacora\_yyyyMMdd\_HHmmss\_SSS.txt}. El archivo incluye fecha y hora de inicio y fin, la secuencia cronológica de inicios y fines de consultas, autorizaciones de medicamentos, inicios y fines de tratamientos o altas directas, y el resumen final de todos los pacientes atendidos.
+
+\needspace{4\baselineskip}
+\subsection{Decisiones algorítmicas, diagramas de secuencia y flujos representativos}
+Los diagramas de secuencia documentan la interacción temporal entre objetos y hilos durante los tres escenarios centrales del sistema, mientras que los diagramas de flujo sintetizan la lógica de decisión de las clases fundamentales sin exponer código fuente.
+
+El primer escenario corresponde al inicio de la simulación, dividido en dos partes para mantener legibilidad: la Figura~\ref{fig:seqiniciop1} detalla la interacción entre el usuario, \texttt{VentanaHospital}, \texttt{ControladorHospital}, \texttt{SimulacionHospitalaria} y \texttt{Bitacora} al validar \texttt{lockEstado}, deshabilitar los controles y lanzar el hilo \texttt{Coordinador}; la Figura~\ref{fig:seqiniciop2} muestra cómo el coordinador registra el estado inicial y la supervisión de \texttt{JefeEnfermeria} antes de crear un bloque paralelo \texttt{par} de hilos \texttt{TareaPaciente} y esperar su cierre con \texttt{join()}.
+
+El segundo escenario describe el proceso concurrente de consulta y tratamiento por paciente: la Figura~\ref{fig:seqconsultap1} representa dentro de \texttt{par} las secciones \texttt{critical} sobre \texttt{sistema} (selección de médico con cupo menor a $10$) y sobre \texttt{m} (exclusión mutua de una consulta activa por médico); la Figura~\ref{fig:seqconsultap2} modela la bifurcación \texttt{alt} entre alta directa sin tratamiento o autorización opcional (\texttt{opt}) por \texttt{JefeEnfermeria}, asignación de enfermero libre (máximo $3$ pacientes) en \texttt{EN\_TRATAMIENTO}, alta final con \texttt{notifyAll()} y actualización del progreso en el EDT. El tercer escenario se ilustra en la Figura~\ref{fig:seqbitacora}, donde \texttt{ControladorHospital.generarBitacora()} verifica la finalización de la simulación, delega en \texttt{Bitacora.guardarArchivo} dentro de \texttt{try/catch/finally} y notifica el resultado mediante \texttt{JOptionPane}.
+
+\clearpage
+\paperwidth=10.2in
+\pdfpagewidth=10.2in
+\newgeometry{top=1in,bottom=1in,left=1.25in,right=1.25in}
+\begin{landscape}
+\figura{../Diagramas/secuencia_inicio_simulacion_p1.png}{Diagrama de secuencia: inicio de la simulación (parte 1 --- validaciones y arranque del coordinador).}{fig:seqiniciop1}
+\clearpage
+\figura{../Diagramas/secuencia_inicio_simulacion_p2.png}{Diagrama de secuencia: inicio de la simulación (parte 2 --- supervisión y lanzamiento paralelo \texttt{par}).}{fig:seqiniciop2}
+\clearpage
+\figura{../Diagramas/secuencia_consulta_p1.png}{Diagrama de secuencia: consulta y tratamiento (parte 1 --- selección y exclusión mutua en consulta).}{fig:seqconsultap1}
+\clearpage
+\figura{../Diagramas/secuencia_consulta_p2.png}{Diagrama de secuencia: consulta y tratamiento (parte 2 --- \texttt{alt} de tratamiento, enfermería y alta).}{fig:seqconsultap2}
+\clearpage
+\figura{../Diagramas/secuencia_generacion_bitacora.png}{Diagrama de secuencia: generación y guardado persistente de la bitácora de simulación.}{fig:seqbitacora}
+\end{landscape}
+\clearpage
+\paperwidth=8.5in
+\pdfpagewidth=8.5in
+\restoregeometry
+
+De forma complementaria, los flujos representativos de las clases principales concretan las decisiones algorítmicas documentadas en pseudocódigo:
+\begin{itemize}
+  \item \texttt{ControladorHospital} (Figura~\ref{fig:flujocontrolador}) encapsula el disparo seguro de la simulación, bloqueando ambos botones y el menú demo durante la corrida y redirigiendo cualquier \texttt{Observador} hacia el EDT.
+  \item \texttt{Sistema} (Figura~\ref{fig:flujosistema}) valida compatibilidad de especialidad y límite de $10$ pacientes en \texttt{asignarMedicoValidado} antes de insertar al paciente bajo exclusión mutua.
+  \item \texttt{SimulacionHospitalaria} (Figura~\ref{fig:flujosimulacion}) sintetiza el ciclo completo de \texttt{TareaPaciente}: consulta exclusiva, bifurcación de tratamiento, autorización de fármaco controlado, espera de enfermero compatible, alta con notificación y recuperación limpia ante \texttt{InterruptedException}.
+  \item \texttt{Bitacora} (Figura~\ref{fig:flujobitacora}) verifica la existencia de marcas temporales de inicio y fin, construye el contenido textual y protege la escritura NIO.2 con \texttt{try/catch/finally}.
+  \item \texttt{Paciente} (Figura~\ref{fig:flujopaciente}), \texttt{Medico} (Figura~\ref{fig:flujomedico}), \texttt{Enfermero} (Figura~\ref{fig:flujoenfermero}) y \texttt{JefeEnfermeria} (Figura~\ref{fig:flujojefe}) controlan las precondiciones sincronizadas de alta, inicio de consulta, límite de $3$ tratamientos con autorización previa y filtrado de equipo supervisado por área.
+\end{itemize}
+
+\figura{../Diagramas/flujo_ControladorHospital.png}{Diagrama de flujo representativo de \texttt{ControladorHospital} (\texttt{iniciarSimulacion}).}{fig:flujocontrolador}
+\figura{../Diagramas/flujo_Sistema.png}{Diagrama de flujo representativo de \texttt{Sistema} (\texttt{asignarMedicoValidado}).}{fig:flujosistema}
+\figura{../Diagramas/flujo_SimulacionHospitalaria.png}{Diagrama de flujo representativo de \texttt{SimulacionHospitalaria} (\texttt{TareaPaciente}).}{fig:flujosimulacion}
+\figura{../Diagramas/flujo_Bitacora.png}{Diagrama de flujo representativo de \texttt{Bitacora} (\texttt{guardarArchivo}).}{fig:flujobitacora}
+\figura{../Diagramas/flujo_Paciente.png}{Diagrama de flujo representativo de \texttt{Paciente} (\texttt{darAlta}).}{fig:flujopaciente}
+\figura{../Diagramas/flujo_Medico.png}{Diagrama de flujo representativo de \texttt{Medico} (\texttt{darConsulta}).}{fig:flujomedico}
+\figura{../Diagramas/flujo_Enfermero.png}{Diagrama de flujo representativo de \texttt{Enfermero} (\texttt{darTratamiento}).}{fig:flujoenfermero}
+\figura{../Diagramas/flujo_JefeEnfermeria.png}{Diagrama de flujo representativo de \texttt{JefeEnfermeria} (\texttt{verEquipo}).}{fig:flujojefe}
+
+\clearpage
+\section{Resultados}
+
+\needspace{4\baselineskip}
+\subsection{Compilación, empaquetado JAR y documentación Javadoc}
+Las pruebas se ejecutaron sobre una compilación limpia con OpenJDK 25.0.5.1 respetando íntegramente la estructura de paquetes del proyecto. Al verificar las 18 fuentes documentadas con Javadoc respecto de las fuentes originales, se obtuvo un total de $0$ diferencias de código no Javadoc y $0$ etiquetas prohibidas. La compilación mediante \texttt{javac -encoding UTF-8 -parameters} concluyó con código de salida $0$ ($0$ errores y $0$ advertencias), generando los $23$ archivos \texttt{.class} empaquetados en el ejecutable \texttt{SimuladorHospitalario.jar} ($53\,177$ bytes, clase principal \texttt{Main}). De manera independiente, la ejecución de \texttt{javadoc -private} sobre cada una de las 18 clases finalizó con código de salida $0$ y $0$ errores (registrando únicamente dos avisos informativos de \texttt{doclint} por constructor implícito por defecto en \texttt{Main} y \texttt{Bitacora}).
+
+\needspace{4\baselineskip}
+\subsection{Ejecución en interfaz gráfica Java Swing}
+El archivo ejecutable \texttt{SimuladorHospitalario.jar} se lanzó bajo servidor gráfico \texttt{xvfb-run} ($1280 \times 800$) con gestor de ventanas \texttt{openbox} e interacción automatizada mediante \texttt{xdotool}, validando cuatro hitos del ciclo de vida de la interfaz gráfica. La Tabla~\ref{tab:guires} contrasta las entradas, resultados esperados calculados y resultados observados, respaldados por las Figuras~\ref{fig:guiinicial}, \ref{fig:guiejecucion}, \ref{fig:guifinalizada} y \ref{fig:guibitacora}.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}@{}}
+\caption{Comparación entre comportamiento esperado y observado en la interfaz gráfica Swing.}\label{tab:guires}\\
+\toprule
+\textbf{Escenario} & \textbf{Esperado calculado} & \textbf{Observado ejecutado} & \textbf{Explicación / Fig.} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Escenario} & \textbf{Esperado calculado} & \textbf{Observado ejecutado} & \textbf{Explicación / Fig.} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Inicio de la aplicación & Ventana $860\times600$, botón iniciar habilitado, bitácora deshabilitada, estado \texttt{Listo}, 0\%, \texttt{0/12 pacientes}. & \texttt{Hospital San José \#284}, botones en estado correcto, área no editable con mensaje inicial, 0\%. & Inicialización de \texttt{Controlador\allowbreak Hospital} en el EDT (Figura~\ref{fig:guiinicial}). \\
+Pulsación de \texttt{Iniciar simulación} & Ambos botones y menú deshabilitados; estado \texttt{En ejecución...}; eventos en tiempo real; progreso entre 0\% y 100\%. & Controles bloqueados; registro concurrente de médicos y enfermeros; progreso al 33\% (\texttt{4/12 pacientes}). & Hilos \texttt{TareaPaciente} operando sin congelar la GUI (Figura~\ref{fig:guiejecucion}). \\
+Conclusión de los 12 pacientes & Última línea con resumen \texttt{12 de 12}; estado \texttt{Simulación finalizada}; 100\%; \texttt{Generar bitácora} habilitado. & Resumen exacto \texttt{12 de 12 paciente(s) atendido(s).}, 100\%, \texttt{12/12 pacientes}, botón bitácora habilitado en verde. & \texttt{Coordinador} espera todos los \texttt{join()} y llama \texttt{alFinalizar()} (Figura~\ref{fig:guifinalizada}). \\
+Pulsación de \texttt{Generar bitácora} & Diálogo \texttt{JOptionPane} con ruta \texttt{.txt} válida; archivo creado con inicio, fin, eventos y 12 altas. & Archivo \texttt{bitacora\_\allowbreak 20261129\_\allowbreak 031237\_\allowbreak 475.txt} ($6\,381$ bytes, 73 líneas de eventos, 12 pacientes en \texttt{EN\_ALTA}). & Escritura NIO.2 sincronizada e impresión de confirmación (Figura~\ref{fig:guibitacora}). \\
+\end{longtable}
+
+\figura{../Capturas/gui_estado_inicial.png}{Estado inicial de \texttt{VentanaHospital} con \texttt{Iniciar simulación} habilitado y \texttt{Generar bitácora} deshabilitado.}{fig:guiinicial}
+\figura{../Capturas/gui_en_ejecucion.png}{Ejecución concurrente en curso: botones bloqueados, registro en vivo y avance al 33\% (\texttt{4/12 pacientes}).}{fig:guiejecucion}
+\figura{../Capturas/gui_simulacion_finalizada.png}{Finalización satisfactoria al 100\% (\texttt{12/12 pacientes}) con habilitación de \texttt{Generar bitácora}.}{fig:guifinalizada}
+\figura{../Capturas/gui_bitacora_generada.png}{Diálogo de confirmación tras generar el archivo \texttt{.txt} de bitácora.}{fig:guibitacora}
+
+\clearpage
+\needspace{4\baselineskip}
+\subsection{Ejecución en modo consola (\texttt{-{}-cli})}
+Para validar la conservación íntegra de las funcionalidades desarrolladas en etapas previas, se ejecutó el simulador con la bandera \texttt{-{}-cli} enviando la secuencia reproducible \texttt{D} (cargar demo), \texttt{13} (listar pacientes), \texttt{6} (solicitar consulta), \texttt{7} con tratamiento \texttt{Reposo e hidratación}, \texttt{11} (consultar médicos y pacientes) y \texttt{0} (salir). Se esperaba la carga de un hospital demo con $12$ pacientes ordenados alfabéticamente según la configuración regional \texttt{es-MX}, la asignación de médico para consulta del paciente activo, la transición a \texttt{EN\_TRATAMIENTO} tras autorizar medicamento controlado cuando aplicase, el incremento a \texttt{1/10} en la carga del médico y la terminación con código $0$.
+
+En la ejecución observada (Figura~\ref{fig:clidemo}), el programa cargó \texttt{Hospital Universitario \#894}, asignó al paciente activo \texttt{García Méndez, Lucía} con la médica \texttt{Ana Díaz} (registrando \texttt{Pacientes: 1/10}), autorizó el medicamento controlado, asignó a la enfermera \texttt{Julia Pérez} estableciendo el estado \texttt{EN\_TRATAMIENTO} con descripción \texttt{Reposo e hidratación}, y concluyó limpiamente con código de salida $0$.
+
+\clearpage
+\paperheight=13.2in
+\pdfpageheight=13.2in
+\newgeometry{top=1in,bottom=1in,left=1.25in,right=1.25in}
+\figura{../Capturas/cli_demo_flujo.png}{Ejecución verificada del modo consola (\texttt{--cli}) conservando el flujo completo de consulta, tratamiento y consulta de médicos.}{fig:clidemo}
+\clearpage
+\paperheight=11in
+\pdfpageheight=11in
+\restoregeometry
+
+\needspace{4\baselineskip}
+\subsection{Pruebas de frontera, excepciones y concurrencia}
+Finalmente, se ejecutó una batería automatizada en Java contra el archivo \texttt{SimuladorHospitalario.jar} para verificar las seis situaciones de excepción requeridas y la integridad concurrente de una simulación completa de $12$ pacientes con monitoreo cada $10\,\text{ms}$. La Tabla~\ref{tab:pruebas} resume los casos evaluados y la Figura~\ref{fig:pruebasexchilos} muestra la salida íntegra obtenida con código de salida $0$ y $0$ fallos.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}@{}}
+\caption{Resultados esperados y observados en las pruebas de excepciones y concurrencia.}\label{tab:pruebas}\\
+\toprule
+\textbf{Caso probado} & \textbf{Entrada / Condición} & \textbf{Esperado y observado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Caso probado} & \textbf{Entrada / Condición} & \textbf{Esperado y observado} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Especialidad incompatible (\texttt{1A}, \texttt{1B}, \texttt{1C}) & Médico general o enfermero general ante paciente especialista; \texttt{JefeEnfermeria} dando tratamiento. & Lanza \texttt{Asignacion\allowbreak HospitalException} con mensaje descriptivo en los tres subcasos (\texttt{[1A OK]}, \texttt{[1B OK]}, \texttt{[1C OK]}). \\
+Límite de cupo (\texttt{2A}, \texttt{2B}) & Asignar un $11.\text{º}$ paciente a un \texttt{Medico} y un $4.\text{º}$ paciente a un \texttt{Enfermero}. & Lanza \texttt{Asignacion\allowbreak HospitalException} al superar $10$ y $3$ pacientes respectivamente (\texttt{[2A OK]}, \texttt{[2B OK]}). \\
+Doble inicio de simulación (\texttt{3}) & Invocar \texttt{iniciar()} con \texttt{enEjecucion == true}. & Lanza \texttt{Simulacion\allowbreak HospitalException}: \texttt{Ya existe una simulación en ejecución.} (\texttt{[3 OK]}). \\
+Bitácora prematura (\texttt{4}) & Invocar \texttt{generarBitacora()} antes de finalizar. & Lanza \texttt{Simulacion\allowbreak HospitalException}: \texttt{La simulación debe finalizar antes de generar la bitácora.} (\texttt{[4 OK]}). \\
+Error de I/O en disco (\texttt{5}) & Directorio \texttt{test/bitacoras} con permisos de solo lectura (\texttt{r-xr-xr-x}). & Captura \texttt{IOException}, lanza \texttt{Simulacion\allowbreak HospitalException} y registra el fallo en \texttt{finally} (\texttt{[5 OK]}). \\
+Interrupción de hilo (\texttt{6}) & Interrumpir un hilo \texttt{TareaPaciente} en espera. & Libera recursos sin bloquear al coordinador y notifica \texttt{Atención interrumpida para Ruiz, Marta.} (\texttt{[6 OK]}). \\
+Concurrencia integral (\texttt{7}) & Simulación demo con 12 pacientes y monitor de estado cada $10\,\text{ms}$. & $12/12$ pacientes concluyen en \texttt{EN\_ALTA} con $0$ traslapes simultáneos entre consulta y tratamiento (\texttt{[7 OK]}). \\
+\end{longtable}
+
+\figura{../Capturas/pruebas_excepciones_hilos.png}{Ejecución exitosa de las pruebas de frontera, las seis situaciones de excepción y el monitoreo concurrente.}{fig:pruebasexchilos}
+
+\section{Conclusiones}
+La incorporación coordinada de modelado UML concurrente, excepciones verificadas propias, persistencia en archivos de texto, hilos sincronizados y patrón MVC en Java Swing consolidó al simulador hospitalario como un sistema modular, trazable y seguro ante condiciones de competencia. La separación estricta entre el Modelo, la Vista y el Controlador permite evolucionar las reglas clínicas y los mecanismos de sincronización sin afectar los componentes gráficos, mientras que el uso de \texttt{SwingUtilities.invokeLater} asegura que la interfaz permanezca completamente interactiva durante la atención concurrente de pacientes.
+
+Asimismo, las pruebas automatizadas sobre el artefacto compilado demostraron que el uso combinado de monitores intrínsecos sobre \texttt{Sistema}, \texttt{Medico}, \texttt{Paciente}, \texttt{Bitacora} y \texttt{lockEstado} previene traslapes entre consulta y tratamiento, respeta los topes de diez pacientes por médico y tres tratamientos simultáneos por enfermero, y recupera de forma controlada tanto errores de dominio como fallos de entrada/salida e interrupciones de hilos. Aunque la comparación empírica de la investigación documental permanece condicionada a la entrega de las seis capturas individuales del equipo, la arquitectura implementada y la evidencia ejecutada acreditan el cumplimiento integral de los requisitos técnicos de la tercera etapa.
+
+\begin{thebibliography}{6}
+\bibitem{omguml}
+Object Management Group (OMG).
+\textit{OMG Unified Modeling Language (OMG UML), Version 2.5.1}.
+Object Management Group, diciembre de 2017.
+
+\bibitem{javajls}
+Gosling, James; Joy, Bill; Steele, Guy; Bracha, Gilad; Buckley, Alex; Smith, Daniel y Bierman, Gavin.
+\textit{The Java Language Specification, Java SE 17 Edition}.
+Oracle America, Inc., 2021.
+
+\bibitem{oracleexc}
+Oracle Corporation.
+\textit{The Java Tutorials: Lesson: Exceptions}.
+Oracle Java SE Documentation.
+
+\bibitem{oraclenio}
+Oracle Corporation.
+\textit{The Java Tutorials: Lesson: Basic I/O (File I/O featuring NIO.2)}.
+Oracle Java SE Documentation.
+
+\bibitem{oracleconc}
+Oracle Corporation.
+\textit{The Java Tutorials: Lesson: Concurrency}.
+Oracle Java SE Documentation.
+
+\bibitem{oracleswing}
+Oracle Corporation.
+\textit{The Java Tutorials: Creating a GUI With Swing}.
+Oracle Java SE Documentation.
+\end{thebibliography}
+
+\end{document}
