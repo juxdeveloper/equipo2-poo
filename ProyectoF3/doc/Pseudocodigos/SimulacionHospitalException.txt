@@ -1,0 +1,14 @@
+Algoritmo SimulacionHospitalException_construccion_y_propagacion
+Entrada: mensaje (cadena descriptiva del error de simulación o persistencia)
+Salida: Instancia de excepción verificada propagada o manejada en el controlador
+
+Inicio
+    Invocar constructor de la superclase Exception con mensaje
+
+    Si la excepción es capturada en ControladorHospital (iniciarSimulacion o generarBitacora) Entonces
+        Mostrar mensaje de error al usuario mediante VentanaHospital.mostrarError(mensaje)
+        Si ocurrió al iniciar simulación, restaurar controles según simulacion.isFinalizada()
+    Sino
+        Propagar SimulacionHospitalException desde Bitacora.guardarArchivo o SimulacionHospitalaria
+    FinSi
+Fin

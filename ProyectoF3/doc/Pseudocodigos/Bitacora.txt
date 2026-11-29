@@ -1,0 +1,32 @@
+Algoritmo Bitacora_guardarArchivo
+Entrada: pacientes (lista de Paciente para el resumen final)
+Salida: Ruta del archivo de bitácora generado, o lanzamiento de SimulacionHospitalException
+
+Inicio (método sincronizado sobre la instancia de Bitacora)
+    Si inicio = Nulo O fin = Nulo Entonces
+        Lanzar SimulacionHospitalException("ERROR : La simulación debe finalizar antes de generar la bitácora.")
+    FinSi
+
+    Si pacientes <> Nulo Entonces
+        listaPacientes <- pacientes
+    Sino
+        listaPacientes <- lista vacía
+    FinSi
+
+    contenido <- construirContenido(listaPacientes)
+    archivo <- ruta "test/bitacoras/bitacora_" + formatoArchivo(fin) + ".txt"
+    ok <- Falso
+
+    Intentar
+        Crear directorios padres de archivo si no existen
+        Escribir contenido en archivo (crear o truncar si existe)
+        ok <- Verdadero
+        Retornar archivo
+    Capturar error de entrada/salida (IOException e)
+        Lanzar SimulacionHospitalException("ERROR : No se pudo guardar la bitácora: " + mensaje de e)
+    Finalmente
+        Si NO ok Entonces
+            registrar("ERROR : Intento fallido al guardar " + nombreArchivo(archivo))
+        FinSi
+    FinIntentar
+Fin

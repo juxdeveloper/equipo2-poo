@@ -1,0 +1,28 @@
+Algoritmo AtencionMedica_darTratamiento
+Entrada: paciente (instancia de Paciente que solicita o recibe tratamiento)
+Salida: Verdadero si el tratamiento fue iniciado o asignado; Falso en caso contrario
+
+Inicio
+    Según la clase concreta que implementa la interfaz AtencionMedica:
+        Caso Medico:
+            Si paciente <> Nulo Y sistema <> Nulo Y enConsulta = paciente Entonces
+                Si sistema.asignarPaciente(paciente) es Verdadero Entonces
+                    enConsulta <- Nulo
+                    Retornar Verdadero
+                FinSi
+            FinSi
+            Retornar Falso
+
+        Caso EnfermeroEspecialista (vía Enfermero):
+            Validar sistema, compatibilidad, cupo < 3, estado EN_CONSULTA, médico y autorización
+            Si todo es válido Entonces
+                Finalizar consulta activa si aplica, vincular enfermero y pasar a EN_TRATAMIENTO
+                Retornar Verdadero
+            Sino
+                Retornar Falso
+            FinSi
+
+        Caso JefeEnfermeria:
+            Retornar Falso (el jefe supervisa y autoriza, no aplica tratamiento directo)
+    FinSegún
+Fin

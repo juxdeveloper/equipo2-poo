@@ -1,0 +1,17 @@
+Algoritmo JefeEnfermeria_verEquipo
+Entrada: Ninguna (usa sistema y área supervisada del JefeEnfermeria)
+Salida: Lista inmutable de Enfermero supervisados en el área
+
+Inicio
+    equipo <- lista vacía
+
+    Si getSistema() <> Nulo Entonces
+        Para cada enfermero en getSistema().getEnfermeros() Hacer
+            Si supervisa(enfermero) es Verdadero Entonces
+                Agregar enfermero a equipo
+            FinSi
+        FinPara
+    FinSi
+
+    Retornar copia inmutable de equipo
+Fin

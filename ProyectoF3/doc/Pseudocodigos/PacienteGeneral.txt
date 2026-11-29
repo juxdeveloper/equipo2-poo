@@ -1,0 +1,12 @@
+Algoritmo PacienteGeneral_buscarMedico
+Entrada: Ninguna (opera sobre la instancia actual de PacienteGeneral)
+Salida: Medico asignado para medicina general, o Nulo si no hay sistema o disponibilidad
+
+Inicio
+    sistemaActual <- getSistema()
+    Si sistemaActual = Nulo Entonces
+        Retornar Nulo
+    Sino
+        Retornar sistemaActual.asignarPaciente(este PacienteGeneral)
+    FinSi
+Fin

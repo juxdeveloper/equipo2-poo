@@ -1,0 +1,15 @@
+Algoritmo MedicoEspecialista_darConsulta
+Entrada: paciente (Paciente candidato a consulta de especialidad)
+Salida: Verdadero si es PacienteEspecialidad compatible y la consulta inició; Falso en caso contrario
+
+Inicio
+    Si paciente no es instancia de PacienteEspecialidad Entonces
+        Retornar Falso
+    FinSi
+
+    Si paciente.getEspecialidad() <> especialidad Entonces
+        Retornar Falso
+    FinSi
+
+    Retornar resultado de super.darConsulta(paciente)
+Fin

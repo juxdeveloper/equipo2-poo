@@ -1,0 +1,19 @@
+Algoritmo EnfermeroEspecialista_puedeAtender
+Entrada: paciente (Paciente a evaluar para tratamiento)
+Salida: Verdadero si pertenece al mismo sistema y especialidad; Falso en caso contrario
+
+Inicio
+    Si paciente = Nulo O getSistema() = Nulo Entonces
+        Retornar Falso
+    FinSi
+
+    Si paciente.getSistema() <> getSistema() Entonces
+        Retornar Falso
+    FinSi
+
+    Si paciente.getEspecialidad() <> especialidad Entonces
+        Retornar Falso
+    FinSi
+
+    Retornar Verdadero
+Fin

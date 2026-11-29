@@ -1,0 +1,17 @@
+Algoritmo Medico_darConsulta
+Entrada: paciente (Paciente asignado al médico)
+Salida: Verdadero si la consulta inició; Falso en caso contrario
+
+Inicio (método sincronizado sobre la instancia de Medico)
+    Si paciente no está en la lista pacientes O enConsulta <> Nulo Entonces
+        Retornar Falso
+    FinSi
+
+    Si paciente.getEstado() <> EN_ESPERA Entonces
+        Retornar Falso
+    FinSi
+
+    enConsulta <- paciente
+    paciente.setEstado(EN_CONSULTA)
+    Retornar Verdadero
+Fin

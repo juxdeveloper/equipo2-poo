@@ -1,0 +1,51 @@
+Algoritmo Main_Principal_y_MenuConsola
+Entrada: args (arreglo de cadenas de línea de comandos)
+Salida: Ejecución de la interfaz gráfica Swing o del menú interactivo en consola
+
+Inicio
+    Si longitud(args) > 0 Y args[0] equivale (sin distinción de mayúsculas) a "--cli" Entonces
+        limpiar <- Verdadero
+        Mientras Verdadero Hacer
+            Si limpiar = Verdadero Entonces
+                Limpiar consola
+            FinSi
+            limpiar <- Verdadero
+            cancelado <- Falso
+            opcionValida <- Verdadero
+
+            Mostrar hospital activo, paciente activo y menú de opciones (H, P, D, 1..22, 0)
+            Si no hay siguiente línea en entrada Entonces
+                Retornar
+            FinSi
+            opcion <- leer línea de entrada, recortar espacios y convertir a mayúsculas
+
+            Si opcion = "0" Entonces
+                Retornar
+            FinSi
+
+            Si hospital = Nulo Y opcion no está en {"1", "H", "D", "9"} Entonces
+                Mostrar "ERROR : Primero crea o selecciona un hospital."
+                opcionValida <- Falso
+            Sino
+                Según opcion Hacer
+                    "H": Seleccionar hospital activo de la lista hospitales y reiniciar paciente a Nulo
+                    "P": Seleccionar paciente activo de la lista de pacientes del hospital
+                    "D": Cargar escenario demo aleatorio y seleccionarlo como activo
+                    "1": Crear nuevo hospital y seleccionarlo
+                    "2".."22": Ejecutar la operación de registro, consulta, tratamiento, supervisión, alta o reingreso correspondiente
+                    Otro caso:
+                        Mostrar "ERROR : Opción no válida."
+                        opcionValida <- Falso
+                FinSegún
+            FinSi
+
+            Si NO cancelado Y opcionValida Entonces
+                Esperar pulsación de Enter para continuar
+            Sino Si NO opcionValida Entonces
+                limpiar <- Falso
+            FinSi
+        FinMientras
+    Sino
+        Programar en el hilo de eventos Swing (EDT) la creación de ControladorHospital
+    FinSi
+Fin

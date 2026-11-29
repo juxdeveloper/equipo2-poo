@@ -1,0 +1,74 @@
+Algoritmo SimulacionHospitalaria_TareaPaciente_ejecutar
+Entrada: p (Paciente asociado a la tarea concurrente), sistema, rnd
+Salida: Atención completa (consulta, posible tratamiento y alta) con registro en bitácora y notificación al observador
+
+Inicio
+    m <- Nulo
+    Intentar
+        m <- elegirMedico(p)
+
+        En sección sincronizada sobre m Hacer
+            Mientras m.getEnConsulta() <> Nulo Hacer
+                Esperar notificación sobre m
+            FinMientras
+            Si NO m.darConsulta(p) Entonces
+                Lanzar AsignacionHospitalException("ERROR : No se pudo iniciar la consulta de " + p.getNombre() + ".")
+            FinSi
+            registrarEvento("Consulta iniciada: ...")
+            Pausar hilo entre 700 y 1399 milisegundos
+            m.finalizarConsulta(p)
+            registrarEvento("Consulta finalizada: ...")
+        FinSección
+
+        Si NO p.getRequiereTratamiento() Entonces
+            p.darAlta()
+            En sección sincronizada sobre sistema Hacer
+                Notificar a todos los hilos en espera sobre sistema
+            FinSección
+            registrarEvento("Alta directa sin tratamiento: ...")
+            marcarAtendido()
+            Retornar
+        FinSi
+
+        Si p.getNecesitaMedicamento() Entonces
+            jefe <- sistema.buscarJefe(p.getEspecialidad())
+            Si jefe = Nulo O NO jefe.autorizarMedicamentos(p) Entonces
+                Lanzar AsignacionHospitalException("ERROR : Sin jefe de enfermería para autorizar medicamento...")
+            FinSi
+            registrarEvento("Medicamento autorizado por ...")
+        FinSi
+
+        En sección sincronizada sobre sistema Hacer
+            Si NO hayEnfermeroCompatible(p.getEspecialidad()) Entonces
+                Lanzar AsignacionHospitalException("ERROR : No hay enfermero especialista para la especialidad...")
+            FinSi
+            Mientras (enf <- buscarEnfermeroLibre(p.getEspecialidad())) = Nulo Hacer
+                Esperar notificación sobre sistema
+            FinMientras
+            sistema.asignarEnfermeroValidado(p, enf)
+        FinSección
+
+        registrarEvento("Tratamiento iniciado: ...")
+        Pausar hilo entre 900 y 1799 milisegundos
+        p.darAlta()
+        En sección sincronizada sobre sistema Hacer
+            Notificar a todos los hilos en espera sobre sistema
+        FinSección
+        registrarEvento("Tratamiento finalizado y alta: ...")
+        marcarAtendido()
+    Capturar interrupción del hilo (InterruptedException)
+        Restablecer bandera de interrupción del hilo actual
+        Si m <> Nulo Y m.getEnConsulta() = p Entonces
+            m.finalizarConsulta(p)
+        FinSi
+        Si p.getEstado() = EN_TRATAMIENTO Entonces
+            p.darAlta()
+            En sección sincronizada sobre sistema Hacer
+                Notificar a todos los hilos en espera sobre sistema
+            FinSección
+        FinSi
+        notificarError("ERROR : Atención interrumpida para " + p.getNombre() + ".")
+    Capturar AsignacionHospitalException como ex
+        notificarError(mensaje de ex)
+    FinIntentar
+Fin

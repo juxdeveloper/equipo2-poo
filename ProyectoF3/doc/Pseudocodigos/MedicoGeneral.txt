@@ -1,0 +1,12 @@
+Algoritmo MedicoGeneral_darConsulta
+Entrada: paciente (Paciente candidato a consulta general)
+Salida: Verdadero si es PacienteGeneral y la consulta inició; Falso en caso contrario
+
+Inicio
+    Si paciente es instancia de PacienteGeneral Entonces
+        resultado <- invocar super.darConsulta(paciente)
+        Retornar resultado
+    Sino
+        Retornar Falso
+    FinSi
+Fin

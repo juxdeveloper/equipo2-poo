@@ -1,0 +1,14 @@
+Algoritmo PacienteEspecialidad_constructor
+Entrada: nombre (cadena), especialidad (entero identificador de área)
+Salida: Instancia inicializada de PacienteEspecialidad, o lanzamiento de IllegalArgumentException
+
+Inicio
+    Invocar constructor de la superclase Paciente(nombre)
+    (asigna "Paciente" si nombre es nulo o en blanco, e inicializa estado en EN_ESPERA)
+
+    Si especialidad < 2 Entonces
+        Lanzar IllegalArgumentException("ERROR : La especialidad debe ser mayor o igual a 2.")
+    FinSi
+
+    Asignar this.especialidad <- especialidad
+Fin

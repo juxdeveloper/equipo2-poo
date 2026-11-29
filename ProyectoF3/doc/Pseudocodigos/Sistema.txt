@@ -1,0 +1,21 @@
+Algoritmo Sistema_asignarMedicoValidado
+Entrada: p (Paciente a asignar), m (Medico destino)
+Salida: Paciente p vinculado al médico m, o lanzamiento de AsignacionHospitalException
+
+Inicio (método sincronizado sobre la instancia de Sistema)
+    Si p = Nulo O m = Nulo Entonces
+        Lanzar AsignacionHospitalException("ERROR : El paciente y el médico no pueden ser nulos.")
+    FinSi
+
+    Si m.getEspecialidad() <> p.getEspecialidad() Entonces
+        Lanzar AsignacionHospitalException("ERROR : La especialidad del médico no coincide con la del paciente.")
+    FinSi
+
+    Si m.getNoPacientes() >= 10 Entonces
+        Lanzar AsignacionHospitalException("ERROR : El médico ya alcanzó el cupo máximo de 10 pacientes.")
+    FinSi
+
+    Si NO m.addPaciente(p) Entonces
+        Lanzar AsignacionHospitalException("ERROR : No se pudo asignar el paciente al médico.")
+    FinSi
+Fin

@@ -1,0 +1,24 @@
+Algoritmo ControladorHospital_iniciarSimulacion
+Entrada: Ninguna (usa los atributos sistema, simulacion y vista del controlador)
+Salida: Simulación concurrente iniciada y eventos/progreso reflejados en la vista
+
+Inicio
+    Intentar
+        totalPacientes <- sistema.getNoPacientes()
+        vista.limpiarLog()
+        vista.setEstadoControles(Falso, Falso, Falso)
+        vista.actualizarEstado("En ejecución...", 0, totalPacientes)
+
+        Definir observador con las siguientes reacciones en el hilo de eventos Swing (EDT):
+            - alEvento(linea): invocar vista.agregarEvento(linea) en EDT
+            - alProgreso(atendidos, total): invocar vista.actualizarEstado("En ejecución...", atendidos, total) en EDT
+            - alFinalizar(): invocar vista.actualizarEstado("Simulación finalizada", totalPacientes, totalPacientes)
+                             y vista.setEstadoControles(Verdadero, Verdadero, Verdadero) en EDT
+            - alError(msg): invocar vista.mostrarError(msg) en EDT
+
+        simulacion.iniciar(observador)
+    Capturar SimulacionHospitalException como ex
+        vista.mostrarError(mensaje de ex)
+        vista.setEstadoControles(Verdadero, simulacion.isFinalizada(), Verdadero)
+    FinIntentar
+Fin

@@ -1,0 +1,25 @@
+Algoritmo Enfermero_darTratamiento
+Entrada: paciente (Paciente que recibirá tratamiento)
+Salida: Verdadero si el tratamiento fue asignado e iniciado; Falso en caso contrario
+
+Inicio (método sincronizado sobre la instancia de Enfermero)
+    Si sistema = Nulo O este enfermero no está en sistema.getEnfermeros()
+       O NO puedeAtender(paciente) O tamaño(pacientes) >= 3 O paciente ya está en pacientes Entonces
+        Retornar Falso
+    FinSi
+
+    Si paciente.getEnfermero() <> Nulo O paciente.getEstado() <> EN_CONSULTA
+       O paciente.getMedico() = Nulo O NO solicitarAutorizacion(paciente) Entonces
+        Retornar Falso
+    FinSi
+
+    Si paciente.getMedico().getEnConsulta() = paciente Entonces
+        paciente.getMedico().finalizarConsulta(paciente)
+    FinSi
+
+    Agregar paciente a la lista pacientes
+    paciente.setEnfermero(este enfermero)
+    paciente.setEstado(EN_TRATAMIENTO)
+    paciente.setTratamiento("Tratamiento hospitalario")
+    Retornar Verdadero
+Fin

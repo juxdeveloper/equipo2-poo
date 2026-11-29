@@ -1,0 +1,15 @@
+Algoritmo AsignacionHospitalException_construccion_y_propagacion
+Entrada: mensaje (cadena descriptiva del error de asignación)
+Salida: Instancia de excepción verificada propagada o manejada por el llamador
+
+Inicio
+    Invocar constructor de la superclase Exception con mensaje
+
+    Si la excepción ocurre durante la simulación concurrente (TareaPaciente.run) Entonces
+        Capturar la excepción en TareaPaciente
+        Invocar notificarError(mensaje) para registrar en bitácora y avisar al observador
+    Sino
+        Propagar AsignacionHospitalException hacia el invocador de Sistema
+        (asignarMedicoValidado o asignarEnfermeroValidado)
+    FinSi
+Fin

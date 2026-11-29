@@ -1,0 +1,23 @@
+Algoritmo VentanaHospital_actualizarEstado
+Entrada: estado (texto descriptivo), completados (entero), total (entero)
+Salida: Actualización visual de la etiqueta de estado, barra de progreso y conteo de pacientes
+
+Inicio
+    Si estado <> Nulo Entonces
+        Fijar texto de lblEstado en estado
+    Sino
+        Fijar texto de lblEstado en ""
+    FinSi
+
+    segurosTotal <- máximo entre 0 y total
+    segurosComp <- máximo entre 0 y completados
+
+    Si segurosTotal > 0 Entonces
+        porcentaje <- mínimo entre 100 y ((segurosComp * 100) / segurosTotal)
+    Sino
+        porcentaje <- 0
+    FinSi
+
+    Fijar valor de barraProgreso en porcentaje
+    Fijar texto de lblConteo en segurosComp + "/" + segurosTotal + " pacientes"
+Fin

@@ -1,0 +1,24 @@
+Algoritmo Paciente_darAlta
+Entrada: Ninguna (opera sobre la instancia actual de Paciente)
+Salida: Verdadero si el paciente pasó al estado EN_ALTA; Falso si no cumplía precondiciones
+
+Inicio (método sincronizado sobre la instancia de Paciente)
+    Si estado <> EN_TRATAMIENTO Y NO (estado = EN_CONSULTA Y NO requiereTratamiento) Entonces
+        Retornar Falso
+    FinSi
+
+    Si medico <> Nulo Entonces
+        medico.liberarPaciente(este paciente)
+        setMedico(Nulo)
+    FinSi
+
+    Si enfermero <> Nulo Entonces
+        enfermero.liberarPaciente(este paciente)
+        setEnfermero(Nulo)
+    FinSi
+
+    tratamiento <- Nulo
+    medicamentoAutorizado <- Falso
+    setEstado(EN_ALTA)
+    Retornar Verdadero
+Fin
