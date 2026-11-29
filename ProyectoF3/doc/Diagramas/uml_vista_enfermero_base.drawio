@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxGraphModel grid="1" gridSize="10" page="0" background="#FFFFFF">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" value="VISTA UML — CLASE BASE ENFERMERO Y ATENCIÓN MÉDICA" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=none;align=left;" vertex="1" parent="1">
+      <mxGeometry x="30" y="14" width="790" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="AtencionMedica" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;" vertex="1" parent="1">
+      <mxGeometry x="115" y="68" width="620" height="170" as="geometry" />
+    </mxCell>
+    <mxCell id="AtencionMedica_h" value="&lt;span style='font-size:19px;font-weight:normal;'&gt;«interface»&lt;/span&gt;&lt;br&gt;&lt;i&gt;AtencionMedica&lt;/i&gt;&lt;br&gt;&lt;span style='font-size:17px;font-weight:normal;'&gt;modelo.interfaces&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=26;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#E1D5E7;strokeColor=#9673A6;align=center;verticalAlign=middle;" vertex="1" parent="AtencionMedica">
+      <mxGeometry x="0" y="0" width="620" height="90" as="geometry" />
+    </mxCell>
+    <mxCell id="AtencionMedica_a" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="AtencionMedica">
+      <mxGeometry x="0" y="90" width="620" height="34" as="geometry" />
+    </mxCell>
+    <mxCell id="AtencionMedica_o" value="+ &lt;i&gt;darTratamiento(paciente: Paciente): boolean&lt;/i&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="AtencionMedica">
+      <mxGeometry x="0" y="124" width="620" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="Enfermero" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;" vertex="1" parent="1">
+      <mxGeometry x="30" y="303" width="790" height="932" as="geometry" />
+    </mxCell>
+    <mxCell id="Enfermero_h" value="&lt;span style='font-size:19px;font-weight:normal;'&gt;«abstract»&lt;/span&gt;&lt;br&gt;&lt;i&gt;Enfermero&lt;/i&gt;&lt;br&gt;&lt;span style='font-size:17px;font-weight:normal;'&gt;modelo.personal&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=26;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#E1D5E7;strokeColor=#9673A6;align=center;verticalAlign=middle;" vertex="1" parent="Enfermero">
+      <mxGeometry x="0" y="0" width="790" height="90" as="geometry" />
+    </mxCell>
+    <mxCell id="Enfermero_a" value="- nombre: String&lt;br&gt;- cedula: int {readOnly}&lt;br&gt;- turno: boolean&lt;br&gt;- sistema: Sistema&lt;br&gt;- pacientes: List&amp;lt;Paciente&amp;gt; {readOnly}" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="Enfermero">
+      <mxGeometry x="0" y="90" width="790" height="166" as="geometry" />
+    </mxCell>
+    <mxCell id="Enfermero_o" value="+ Enfermero(nombre: String, cedula: int)&lt;br&gt;+ getNombre(): String&lt;br&gt;+ setNombre(nombre: String): void&lt;br&gt;+ getCedula(): int&lt;br&gt;+ getTurno(): boolean&lt;br&gt;+ setTurno(turno: boolean): void&lt;br&gt;+ setTurno(turno: boolean, jefe: JefeEnfermeria): boolean&lt;br&gt;+ nombreTurno(): String&lt;br&gt;+ getNoPacientes(): int&lt;br&gt;+ getPacientes(): List&amp;lt;Paciente&amp;gt;&lt;br&gt;+ getSistema(): Sistema&lt;br&gt;+ setSistema(sistema: Sistema): void&lt;br&gt;+ &lt;i&gt;getEspecialidad(): int&lt;/i&gt;&lt;br&gt;# &lt;i&gt;puedeAtender(paciente: Paciente): boolean&lt;/i&gt;&lt;br&gt;+ registroEnSistema(sistema: Sistema): boolean&lt;br&gt;+ solicitarAutorizacion(paciente: Paciente): boolean&lt;br&gt;+ darTratamiento(paciente: Paciente): boolean&lt;br&gt;+ liberarPaciente(paciente: Paciente): boolean&lt;br&gt;+ trasladarPaciente(paciente: Paciente, nuevo: Enfermero, &lt;br&gt;    jefe: JefeEnfermeria): boolean&lt;br&gt;+ getPacientesOrdenados(): List&amp;lt;Paciente&amp;gt;&lt;br&gt;+ verListaPacientes(): void" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="Enfermero">
+      <mxGeometry x="0" y="256" width="790" height="676" as="geometry" />
+    </mxCell>
+    <mxCell id="rel_0" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=20;strokeWidth=2;rounded=0;strokeColor=#263445;edgeStyle=orthogonalEdgeStyle;curved=0;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.0;entryX=0.5;entryY=1.0;exitPerimeter=0;entryPerimeter=0;dashed=1;dashPattern=8 6;endArrow=block;endFill=0;endSize=14;" edge="1" parent="1" source="Enfermero" target="AtencionMedica">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>

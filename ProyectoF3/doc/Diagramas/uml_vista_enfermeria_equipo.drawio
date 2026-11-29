@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxGraphModel grid="1" gridSize="10" page="0" background="#FFFFFF">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" value="VISTA UML — ESPECIALISTAS Y JEFATURA DE ENFERMERÍA" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=none;align=left;" vertex="1" parent="1">
+      <mxGeometry x="30" y="14" width="1690" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="Enfermero_stub" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;" vertex="1" parent="1">
+      <mxGeometry x="715" y="68" width="320" height="84" as="geometry" />
+    </mxCell>
+    <mxCell id="Enfermero_stub_h" value="&lt;span style='font-size:19px;font-weight:normal;'&gt;«abstract»&lt;/span&gt;&lt;br&gt;&lt;i&gt;Enfermero&lt;/i&gt;&lt;br&gt;&lt;span style='font-size:17px;font-weight:normal;'&gt;modelo.personal&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=26;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#E1D5E7;strokeColor=#9673A6;align=center;verticalAlign=middle;" vertex="1" parent="Enfermero_stub">
+      <mxGeometry x="0" y="0" width="320" height="84" as="geometry" />
+    </mxCell>
+    <mxCell id="EnfermeroEspecialista" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="30" y="242" width="720" height="284" as="geometry" />
+    </mxCell>
+    <mxCell id="EnfermeroEspecialista_h" value="EnfermeroEspecialista&lt;br&gt;&lt;span style='font-size:17px;font-weight:normal;'&gt;modelo.personal&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=26;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=center;verticalAlign=middle;" vertex="1" parent="EnfermeroEspecialista">
+      <mxGeometry x="0" y="0" width="720" height="72" as="geometry" />
+    </mxCell>
+    <mxCell id="EnfermeroEspecialista_a" value="- especialidad: int {readOnly}" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="EnfermeroEspecialista">
+      <mxGeometry x="0" y="72" width="720" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="EnfermeroEspecialista_o" value="+ EnfermeroEspecialista(nombre: String, cedula: int, &lt;br&gt;    especialidad: int)&lt;br&gt;+ getEspecialidad(): int&lt;br&gt;+ consultarEspecialidad(): String&lt;br&gt;# puedeAtender(paciente: Paciente): boolean" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="EnfermeroEspecialista">
+      <mxGeometry x="0" y="118" width="720" height="166" as="geometry" />
+    </mxCell>
+    <mxCell id="JefeEnfermeria" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="960" y="242" width="760" height="554" as="geometry" />
+    </mxCell>
+    <mxCell id="JefeEnfermeria_h" value="JefeEnfermeria&lt;br&gt;&lt;span style='font-size:17px;font-weight:normal;'&gt;modelo.personal&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=26;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=center;verticalAlign=middle;" vertex="1" parent="JefeEnfermeria">
+      <mxGeometry x="0" y="0" width="760" height="72" as="geometry" />
+    </mxCell>
+    <mxCell id="JefeEnfermeria_a" value="- areaEspecialidad: int {readOnly}" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="JefeEnfermeria">
+      <mxGeometry x="0" y="72" width="760" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="JefeEnfermeria_o" value="+ JefeEnfermeria(nombre: String, cedula: int, &lt;br&gt;    areaEspecialidad: int)&lt;br&gt;+ getAreaEspecialidad(): int&lt;br&gt;+ getEspecialidad(): int&lt;br&gt;# puedeAtender(paciente: Paciente): boolean&lt;br&gt;+ darTratamiento(paciente: Paciente): boolean&lt;br&gt;+ supervisa(enfermero: Enfermero): boolean&lt;br&gt;+ verEquipo(): List&amp;lt;Enfermero&amp;gt;&lt;br&gt;+ supervisarEquipo(): void&lt;br&gt;+ cambiarTurno(enfermero: Enfermero, &lt;br&gt;    turno: boolean): boolean&lt;br&gt;+ cambiarEnfermero(actual: Enfermero, nuevo: Enfermero, &lt;br&gt;    paciente: Paciente): boolean&lt;br&gt;+ autorizarMedicamentos(paciente: Paciente): boolean" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="JefeEnfermeria">
+      <mxGeometry x="0" y="118" width="760" height="436" as="geometry" />
+    </mxCell>
+    <mxCell id="rel_0" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=20;strokeWidth=2;rounded=0;strokeColor=#263445;edgeStyle=orthogonalEdgeStyle;curved=0;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.0;entryX=0.333;entryY=1.0;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=0;endSize=14;" edge="1" parent="1" source="EnfermeroEspecialista" target="Enfermero_stub">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="390" y="174" />
+          <mxPoint x="821" y="174" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="rel_1" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=20;strokeWidth=2;rounded=0;strokeColor=#263445;edgeStyle=orthogonalEdgeStyle;curved=0;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.0;entryX=0.667;entryY=1.0;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=0;endSize=14;" edge="1" parent="1" source="JefeEnfermeria" target="Enfermero_stub">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1340" y="174" />
+          <mxPoint x="928" y="174" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="rel_2" value="«supervisa»" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=20;strokeWidth=2;rounded=0;strokeColor=#263445;edgeStyle=orthogonalEdgeStyle;curved=0;labelBackgroundColor=#FFFFFF;exitX=0.0;exitY=0.5;entryX=1.0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;dashed=1;dashPattern=8 6;endArrow=open;endFill=0;endSize=12;" edge="1" parent="1" source="JefeEnfermeria" target="EnfermeroEspecialista">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="-14" as="offset" />
+        <Array as="points">
+          <mxPoint x="938" y="519" />
+          <mxPoint x="938" y="384" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+  </root>
+</mxGraphModel>

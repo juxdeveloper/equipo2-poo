@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxGraphModel grid="1" gridSize="10" page="0" background="#FFFFFF">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" value="DIAGRAMA DE CLASE UML — MedicoGeneral (MVC: Modelo)" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=none;align=left;" vertex="1" parent="1">
+      <mxGeometry x="40" y="20" width="760" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="MedicoGeneral" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="40" y="100" width="440" height="232" as="geometry" />
+    </mxCell>
+    <mxCell id="MedicoGeneral_h" value="MedicoGeneral&lt;br&gt;&lt;span style='font-size:12px;font-weight:normal;'&gt;modelo.personal&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=18;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=center;verticalAlign=middle;" vertex="1" parent="MedicoGeneral">
+      <mxGeometry x="0" y="0" width="440" height="56" as="geometry" />
+    </mxCell>
+    <mxCell id="MedicoGeneral_a" value="- servicio: String {readOnly}" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="MedicoGeneral">
+      <mxGeometry x="0" y="56" width="440" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="MedicoGeneral_o" value="+ MedicoGeneral(nombre: String, cedula: int)&lt;br&gt;+ getServicio(): String&lt;br&gt;+ getEspecialidad(): int&lt;br&gt;# solicitarPaciente(): Paciente&lt;br&gt;+ darConsulta(paciente: Paciente): boolean" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="MedicoGeneral">
+      <mxGeometry x="0" y="96" width="440" height="136" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>

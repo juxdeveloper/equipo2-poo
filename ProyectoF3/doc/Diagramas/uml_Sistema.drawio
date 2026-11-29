@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxGraphModel grid="1" gridSize="10" page="0" background="#FFFFFF">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" value="DIAGRAMA DE CLASE UML — Sistema (MVC: Modelo)" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=none;align=left;" vertex="1" parent="1">
+      <mxGeometry x="40" y="20" width="1000" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="Sistema" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="40" y="100" width="920" height="1024" as="geometry" />
+    </mxCell>
+    <mxCell id="Sistema_h" value="Sistema&lt;br&gt;&lt;span style='font-size:12px;font-weight:normal;'&gt;modelo.sistema&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=18;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=center;verticalAlign=middle;" vertex="1" parent="Sistema">
+      <mxGeometry x="0" y="0" width="920" height="56" as="geometry" />
+    </mxCell>
+    <mxCell id="Sistema_a" value="- nombreHospital: String&lt;br&gt;- noMedicos: int&lt;br&gt;- noEnfermeros: int&lt;br&gt;- noPacientes: int&lt;br&gt;- especialidades: Map&amp;lt;Integer, String&amp;gt; {readOnly}&lt;br&gt;- medicos: List&amp;lt;Medico&amp;gt; {readOnly}&lt;br&gt;- enfermeros: List&amp;lt;Enfermero&amp;gt; {readOnly}&lt;br&gt;- pacientes: List&amp;lt;Paciente&amp;gt; {readOnly}" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="Sistema">
+      <mxGeometry x="0" y="56" width="920" height="208" as="geometry" />
+    </mxCell>
+    <mxCell id="Sistema_o" value="+ Sistema(nombre: String)&lt;br&gt;+ getNombreHospital(): String&lt;br&gt;+ setNombreHospital(nombre: String): void&lt;br&gt;+ getNoMedicos(): int&lt;br&gt;+ getNoEnfermeros(): int&lt;br&gt;+ getNoPacientes(): int&lt;br&gt;+ getMedicos(): List&amp;lt;Medico&amp;gt;&lt;br&gt;+ getEnfermeros(): List&amp;lt;Enfermero&amp;gt;&lt;br&gt;+ getPacientes(): List&amp;lt;Paciente&amp;gt;&lt;br&gt;+ getEspecialidades(): Map&amp;lt;Integer, String&amp;gt;&lt;br&gt;+ nombreEspecialidad(id: int): String&lt;br&gt;+ registroEspecialidad(id: int, nombre: String): boolean&lt;br&gt;+ cedulaDisponible(cedula: int): boolean&lt;br&gt;+ registroMedico(medico: Medico): boolean&lt;br&gt;+ registroEnfermero(enfermero: Enfermero): boolean&lt;br&gt;+ registroPaciente(paciente: Paciente): boolean&lt;br&gt;- buscarMedico(paciente: Paciente): Medico&lt;br&gt;+ asignarPaciente(paciente: PacienteGeneral): Medico&lt;br&gt;+ asignarPaciente(paciente: PacienteEspecialidad): Medico&lt;br&gt;- buscarPaciente(medico: Medico): Paciente&lt;br&gt;+ asignarPaciente(medico: MedicoGeneral): Paciente&lt;br&gt;+ asignarPaciente(medico: MedicoEspecialista): Paciente&lt;br&gt;+ asignarPaciente(paciente: Paciente): boolean&lt;br&gt;+ asignarMedicoValidado(p: Paciente, m: Medico): void&lt;br&gt;+ asignarEnfermeroValidado(p: Paciente, e: Enfermero): void&lt;br&gt;+ buscarJefes(especialidad: int): List&amp;lt;JefeEnfermeria&amp;gt;&lt;br&gt;+ buscarJefe(especialidad: int): JefeEnfermeria&lt;br&gt;+ &lt;u&gt;cargarDemoAleatoria(): Sistema&lt;/u&gt;&lt;br&gt;- &lt;u&gt;nombreSimple(rnd: Random, usados: Set&amp;lt;String&amp;gt;, nombres: String[], apellidos: String[]): String&lt;/u&gt;&lt;br&gt;- &lt;u&gt;nombrePaciente(rnd: Random, usados: Set&amp;lt;String&amp;gt;, nombres: String[], apellidos: String[]): String&lt;/u&gt;&lt;br&gt;- &lt;u&gt;configurarRuta(p: Paciente, ruta: int): void&lt;/u&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="Sistema">
+      <mxGeometry x="0" y="264" width="920" height="760" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>

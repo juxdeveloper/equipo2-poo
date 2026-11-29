@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxGraphModel grid="1" gridSize="10" page="0" background="#FFFFFF">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" value="VISTA UML — COMPONENTE VISTA SWING (MVC)" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=none;align=left;" vertex="1" parent="1">
+      <mxGeometry x="30" y="14" width="940" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="VentanaHospital" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="30" y="64" width="940" height="1112" as="geometry" />
+    </mxCell>
+    <mxCell id="VentanaHospital_h" value="&lt;span style='font-size:19px;font-weight:normal;'&gt;«final»&lt;/span&gt;&lt;br&gt;VentanaHospital&lt;br&gt;&lt;span style='font-size:17px;font-weight:normal;'&gt;vista&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=26;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=center;verticalAlign=middle;" vertex="1" parent="VentanaHospital">
+      <mxGeometry x="0" y="0" width="940" height="90" as="geometry" />
+    </mxCell>
+    <mxCell id="VentanaHospital_a" value="- &lt;u&gt;serialVersionUID: long&lt;/u&gt; {readOnly}&lt;br&gt;- &lt;u&gt;AZUL: Color&lt;/u&gt; {readOnly}&lt;br&gt;- &lt;u&gt;BORDE: Color&lt;/u&gt; {readOnly}&lt;br&gt;- &lt;u&gt;NEUTRO_BG: Color&lt;/u&gt; {readOnly}&lt;br&gt;- &lt;u&gt;NEUTRO_FG: Color&lt;/u&gt; {readOnly}&lt;br&gt;- &lt;u&gt;SANS_12: Font&lt;/u&gt; {readOnly}&lt;br&gt;- itemNuevaDemo: JMenuItem {readOnly}&lt;br&gt;- lblHospital: JLabel {readOnly}&lt;br&gt;- btnIniciar: JButton {readOnly}&lt;br&gt;- btnBitacora: JButton {readOnly}&lt;br&gt;- txtBitacora: JTextArea {readOnly}&lt;br&gt;- lblEstado: JLabel {readOnly}&lt;br&gt;- barraProgreso: JProgressBar {readOnly}&lt;br&gt;- lblConteo: JLabel {readOnly}" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="VentanaHospital">
+      <mxGeometry x="0" y="90" width="940" height="436" as="geometry" />
+    </mxCell>
+    <mxCell id="VentanaHospital_o" value="+ VentanaHospital()&lt;br&gt;- construirInterfaz(): void&lt;br&gt;- &lt;u&gt;c(hex: String): Color&lt;/u&gt;&lt;br&gt;- &lt;u&gt;borde(ext: Border, v: int, h: int): Border&lt;/u&gt;&lt;br&gt;- &lt;u&gt;panel(l: LayoutManager, bg: Color, b: Border): JPanel&lt;/u&gt;&lt;br&gt;- &lt;u&gt;etiqueta(t: String, f: Font, fg: Color): JLabel&lt;/u&gt;&lt;br&gt;- &lt;u&gt;crearBoton(texto: String): JButton&lt;/u&gt;&lt;br&gt;- &lt;u&gt;estilizarBoton(b: JButton, bg: Color, fg: Color, linea: Color): void&lt;/u&gt;&lt;br&gt;+ onIniciar(l: ActionListener): void&lt;br&gt;+ onGenerarBitacora(l: ActionListener): void&lt;br&gt;+ onNuevaDemo(l: ActionListener): void&lt;br&gt;+ setHospital(nombre: String, pacientes: int): void&lt;br&gt;+ setEstadoControles(iniciarOn: boolean, bitacoraOn: boolean, &lt;br&gt;    demoOn: boolean): void&lt;br&gt;+ limpiarLog(): void&lt;br&gt;+ agregarEvento(evento: String): void&lt;br&gt;+ actualizarEstado(estado: String, completados: int, total: int): void&lt;br&gt;+ mostrarInfo(msg: String): void&lt;br&gt;+ mostrarError(msg: String): void" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="VentanaHospital">
+      <mxGeometry x="0" y="526" width="940" height="586" as="geometry" />
+    </mxCell>
+    <mxCell id="JFrame" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#666666;" vertex="1" parent="1">
+      <mxGeometry x="340" y="1236" width="320" height="158" as="geometry" />
+    </mxCell>
+    <mxCell id="JFrame_h" value="&lt;span style='font-size:19px;font-weight:normal;'&gt;«API Java Swing»&lt;/span&gt;&lt;br&gt;JFrame&lt;br&gt;&lt;span style='font-size:17px;font-weight:normal;'&gt;javax.swing&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=26;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#F5F5F5;strokeColor=#666666;align=center;verticalAlign=middle;" vertex="1" parent="JFrame">
+      <mxGeometry x="0" y="0" width="320" height="90" as="geometry" />
+    </mxCell>
+    <mxCell id="JFrame_a" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#666666;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="JFrame">
+      <mxGeometry x="0" y="90" width="320" height="34" as="geometry" />
+    </mxCell>
+    <mxCell id="JFrame_o" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#666666;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="JFrame">
+      <mxGeometry x="0" y="124" width="320" height="34" as="geometry" />
+    </mxCell>
+    <mxCell id="rel_0" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=20;strokeWidth=2;rounded=0;strokeColor=#263445;edgeStyle=orthogonalEdgeStyle;curved=0;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=0;endSize=14;" edge="1" parent="1" source="VentanaHospital" target="JFrame">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>

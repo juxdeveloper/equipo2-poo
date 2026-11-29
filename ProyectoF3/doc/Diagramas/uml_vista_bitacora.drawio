@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxGraphModel grid="1" gridSize="10" page="0" background="#FFFFFF">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" value="VISTA UML — PERSISTENCIA DE BITÁCORA" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=none;align=left;" vertex="1" parent="1">
+      <mxGeometry x="30" y="14" width="1420" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="Bitacora" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="30" y="72" width="670" height="510" as="geometry" />
+    </mxCell>
+    <mxCell id="Bitacora_h" value="Bitacora&lt;br&gt;&lt;span style='font-size:17px;font-weight:normal;'&gt;modelo.archivos&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=26;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=center;verticalAlign=middle;" vertex="1" parent="Bitacora">
+      <mxGeometry x="0" y="0" width="670" height="72" as="geometry" />
+    </mxCell>
+    <mxCell id="Bitacora_a" value="- &lt;u&gt;HORA: DateTimeFormatter&lt;/u&gt; {readOnly}&lt;br&gt;- &lt;u&gt;FECHA_HORA: DateTimeFormatter&lt;/u&gt; {readOnly}&lt;br&gt;- &lt;u&gt;ARCHIVO_FMT: DateTimeFormatter&lt;/u&gt; {readOnly}&lt;br&gt;- eventos: List&amp;lt;String&amp;gt; {readOnly}&lt;br&gt;- inicio: LocalDateTime&lt;br&gt;- fin: LocalDateTime" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="Bitacora">
+      <mxGeometry x="0" y="72" width="670" height="190" as="geometry" />
+    </mxCell>
+    <mxCell id="Bitacora_o" value="+ Bitacora()&lt;br&gt;+ iniciar(): void&lt;br&gt;+ registrar(mensaje: String): String&lt;br&gt;+ finalizar(): void&lt;br&gt;+ getEventos(): List&amp;lt;String&amp;gt;&lt;br&gt;+ guardarArchivo(pacientes: List&amp;lt;Paciente&amp;gt;): Path&lt;br&gt;- construirContenido(&lt;br&gt;    pacientes: List&amp;lt;Paciente&amp;gt;): String" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="Bitacora">
+      <mxGeometry x="0" y="262" width="670" height="248" as="geometry" />
+    </mxCell>
+    <mxCell id="SimulacionHospitalException" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="820" y="246" width="630" height="162" as="geometry" />
+    </mxCell>
+    <mxCell id="SimulacionHospitalException_h" value="SimulacionHospitalException&lt;br&gt;&lt;span style='font-size:17px;font-weight:normal;'&gt;modelo.excepciones&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=26;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=center;verticalAlign=middle;" vertex="1" parent="SimulacionHospitalException">
+      <mxGeometry x="0" y="0" width="630" height="72" as="geometry" />
+    </mxCell>
+    <mxCell id="SimulacionHospitalException_a" value="- &lt;u&gt;serialVersionUID: long&lt;/u&gt; {readOnly}" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="SimulacionHospitalException">
+      <mxGeometry x="0" y="72" width="630" height="45" as="geometry" />
+    </mxCell>
+    <mxCell id="SimulacionHospitalException_o" value="+ SimulacionHospitalException(mensaje: String)" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="SimulacionHospitalException">
+      <mxGeometry x="0" y="117" width="630" height="45" as="geometry" />
+    </mxCell>
+    <mxCell id="rel_0" value="«throws»" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=20;strokeWidth=2;rounded=0;strokeColor=#263445;edgeStyle=orthogonalEdgeStyle;curved=0;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;dashed=1;dashPattern=8 6;endArrow=open;endFill=0;endSize=12;" edge="1" parent="1" source="Bitacora" target="SimulacionHospitalException">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="-14" as="offset" />
+      </mxGeometry>
+    </mxCell>
+  </root>
+</mxGraphModel>

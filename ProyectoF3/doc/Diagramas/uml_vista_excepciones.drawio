@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxGraphModel grid="1" gridSize="10" page="0" background="#FFFFFF">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" value="VISTA UML — EXCEPCIONES PROPIAS DEL SISTEMA" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=none;align=left;" vertex="1" parent="1">
+      <mxGeometry x="30" y="14" width="1340" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="Exception" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#666666;" vertex="1" parent="1">
+      <mxGeometry x="530" y="80" width="340" height="158" as="geometry" />
+    </mxCell>
+    <mxCell id="Exception_h" value="&lt;span style='font-size:19px;font-weight:normal;'&gt;«API Java»&lt;/span&gt;&lt;br&gt;Exception&lt;br&gt;&lt;span style='font-size:17px;font-weight:normal;'&gt;java.lang&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=26;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#F5F5F5;strokeColor=#666666;align=center;verticalAlign=middle;" vertex="1" parent="Exception">
+      <mxGeometry x="0" y="0" width="340" height="90" as="geometry" />
+    </mxCell>
+    <mxCell id="Exception_a" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#666666;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="Exception">
+      <mxGeometry x="0" y="90" width="340" height="34" as="geometry" />
+    </mxCell>
+    <mxCell id="Exception_o" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#666666;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="Exception">
+      <mxGeometry x="0" y="124" width="340" height="34" as="geometry" />
+    </mxCell>
+    <mxCell id="SimulacionHospitalException" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="30" y="333" width="630" height="162" as="geometry" />
+    </mxCell>
+    <mxCell id="SimulacionHospitalException_h" value="SimulacionHospitalException&lt;br&gt;&lt;span style='font-size:17px;font-weight:normal;'&gt;modelo.excepciones&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=26;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=center;verticalAlign=middle;" vertex="1" parent="SimulacionHospitalException">
+      <mxGeometry x="0" y="0" width="630" height="72" as="geometry" />
+    </mxCell>
+    <mxCell id="SimulacionHospitalException_a" value="- &lt;u&gt;serialVersionUID: long&lt;/u&gt; {readOnly}" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="SimulacionHospitalException">
+      <mxGeometry x="0" y="72" width="630" height="45" as="geometry" />
+    </mxCell>
+    <mxCell id="SimulacionHospitalException_o" value="+ SimulacionHospitalException(mensaje: String)" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="SimulacionHospitalException">
+      <mxGeometry x="0" y="117" width="630" height="45" as="geometry" />
+    </mxCell>
+    <mxCell id="AsignacionHospitalException" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="740" y="333" width="630" height="162" as="geometry" />
+    </mxCell>
+    <mxCell id="AsignacionHospitalException_h" value="AsignacionHospitalException&lt;br&gt;&lt;span style='font-size:17px;font-weight:normal;'&gt;modelo.excepciones&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=26;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=center;verticalAlign=middle;" vertex="1" parent="AsignacionHospitalException">
+      <mxGeometry x="0" y="0" width="630" height="72" as="geometry" />
+    </mxCell>
+    <mxCell id="AsignacionHospitalException_a" value="- &lt;u&gt;serialVersionUID: long&lt;/u&gt; {readOnly}" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="AsignacionHospitalException">
+      <mxGeometry x="0" y="72" width="630" height="45" as="geometry" />
+    </mxCell>
+    <mxCell id="AsignacionHospitalException_o" value="+ AsignacionHospitalException(mensaje: String)" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="AsignacionHospitalException">
+      <mxGeometry x="0" y="117" width="630" height="45" as="geometry" />
+    </mxCell>
+    <mxCell id="rel_0" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=20;strokeWidth=2;rounded=0;strokeColor=#263445;edgeStyle=orthogonalEdgeStyle;curved=0;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.0;entryX=0.333;entryY=1.0;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=0;endSize=14;" edge="1" parent="1" source="SimulacionHospitalException" target="Exception">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="345" y="260" />
+          <mxPoint x="643" y="260" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="rel_1" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=20;strokeWidth=2;rounded=0;strokeColor=#263445;edgeStyle=orthogonalEdgeStyle;curved=0;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.0;entryX=0.667;entryY=1.0;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=0;endSize=14;" edge="1" parent="1" source="AsignacionHospitalException" target="Exception">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1055" y="260" />
+          <mxPoint x="756" y="260" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+  </root>
+</mxGraphModel>

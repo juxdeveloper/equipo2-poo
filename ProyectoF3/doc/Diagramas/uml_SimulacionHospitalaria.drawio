@@ -1,0 +1,91 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxGraphModel grid="1" gridSize="10" page="0" background="#FFFFFF">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" value="DIAGRAMA DE CLASE UML — SimulacionHospitalaria (MVC: Modelo)" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=none;align=left;" vertex="1" parent="1">
+      <mxGeometry x="40" y="20" width="1140" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="SimulacionHospitalaria" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="40" y="100" width="620" height="592" as="geometry" />
+    </mxCell>
+    <mxCell id="SimulacionHospitalaria_h" value="SimulacionHospitalaria&lt;br&gt;&lt;span style='font-size:12px;font-weight:normal;'&gt;modelo.simulacion&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=18;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=center;verticalAlign=middle;" vertex="1" parent="SimulacionHospitalaria">
+      <mxGeometry x="0" y="0" width="620" height="56" as="geometry" />
+    </mxCell>
+    <mxCell id="SimulacionHospitalaria_a" value="- sistema: Sistema {readOnly}&lt;br&gt;- bitacora: Bitacora {readOnly}&lt;br&gt;- rnd: Random {readOnly}&lt;br&gt;- lockEstado: Object {readOnly}&lt;br&gt;- enEjecucion: boolean&lt;br&gt;- finalizada: boolean&lt;br&gt;- atendidos: int&lt;br&gt;- total: int&lt;br&gt;- observador: Observador" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="SimulacionHospitalaria">
+      <mxGeometry x="0" y="56" width="620" height="232" as="geometry" />
+    </mxCell>
+    <mxCell id="SimulacionHospitalaria_o" value="+ SimulacionHospitalaria(sistema: Sistema)&lt;br&gt;+ isEnEjecucion(): boolean&lt;br&gt;+ isFinalizada(): boolean&lt;br&gt;+ getBitacora(): Bitacora&lt;br&gt;+ iniciar(obs: Observador): void&lt;br&gt;+ generarBitacora(): Path&lt;br&gt;- registrarEvento(mensaje: String): void&lt;br&gt;- notificarError(mensaje: String): void&lt;br&gt;- marcarAtendido(): void&lt;br&gt;- elegirMedico(p: Paciente): Medico&lt;br&gt;- hayEnfermeroCompatible(especialidad: int): boolean&lt;br&gt;- buscarEnfermeroLibre(especialidad: int): EnfermeroEspecialista" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="SimulacionHospitalaria">
+      <mxGeometry x="0" y="288" width="620" height="304" as="geometry" />
+    </mxCell>
+    <mxCell id="Observador" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;" vertex="1" parent="1">
+      <mxGeometry x="840" y="100" width="460" height="210" as="geometry" />
+    </mxCell>
+    <mxCell id="Observador_h" value="&lt;span style='font-size:14px;font-weight:normal;'&gt;«interface»&lt;/span&gt;&lt;br&gt;&lt;i&gt;SimulacionHospitalaria.Observador&lt;/i&gt;&lt;br&gt;&lt;span style='font-size:12px;font-weight:normal;'&gt;modelo.simulacion&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=18;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#E1D5E7;strokeColor=#9673A6;align=center;verticalAlign=middle;" vertex="1" parent="Observador">
+      <mxGeometry x="0" y="0" width="460" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="Observador_a" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="Observador">
+      <mxGeometry x="0" y="70" width="460" height="28" as="geometry" />
+    </mxCell>
+    <mxCell id="Observador_o" value="+ &lt;i&gt;alEvento(linea: String): void&lt;/i&gt;&lt;br&gt;+ &lt;i&gt;alProgreso(atendidos: int, total: int): void&lt;/i&gt;&lt;br&gt;+ &lt;i&gt;alFinalizar(): void&lt;/i&gt;&lt;br&gt;+ &lt;i&gt;alError(mensaje: String): void&lt;/i&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="Observador">
+      <mxGeometry x="0" y="98" width="460" height="112" as="geometry" />
+    </mxCell>
+    <mxCell id="Coordinador" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="840" y="390" width="400" height="174" as="geometry" />
+    </mxCell>
+    <mxCell id="Coordinador_h" value="&lt;span style='font-size:14px;font-weight:normal;'&gt;«clase interna»&lt;/span&gt;&lt;br&gt;SimulacionHospitalaria.Coordinador&lt;br&gt;&lt;span style='font-size:12px;font-weight:normal;'&gt;modelo.simulacion&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=18;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=center;verticalAlign=middle;" vertex="1" parent="Coordinador">
+      <mxGeometry x="0" y="0" width="400" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="Coordinador_a" value="- pacientes: List&amp;lt;Paciente&amp;gt; {readOnly}" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="Coordinador">
+      <mxGeometry x="0" y="70" width="400" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="Coordinador_o" value="- Coordinador(pacientes: List&amp;lt;Paciente&amp;gt;)&lt;br&gt;+ run(): void" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="Coordinador">
+      <mxGeometry x="0" y="110" width="400" height="64" as="geometry" />
+    </mxCell>
+    <mxCell id="TareaPaciente" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="840" y="644" width="370" height="174" as="geometry" />
+    </mxCell>
+    <mxCell id="TareaPaciente_h" value="&lt;span style='font-size:14px;font-weight:normal;'&gt;«clase interna»&lt;/span&gt;&lt;br&gt;SimulacionHospitalaria.TareaPaciente&lt;br&gt;&lt;span style='font-size:12px;font-weight:normal;'&gt;modelo.simulacion&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=18;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=center;verticalAlign=middle;" vertex="1" parent="TareaPaciente">
+      <mxGeometry x="0" y="0" width="370" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="TareaPaciente_a" value="- p: Paciente {readOnly}" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="TareaPaciente">
+      <mxGeometry x="0" y="70" width="370" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="TareaPaciente_o" value="- TareaPaciente(p: Paciente)&lt;br&gt;+ run(): void" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="TareaPaciente">
+      <mxGeometry x="0" y="110" width="370" height="64" as="geometry" />
+    </mxCell>
+    <mxCell id="e_obs" value="observador" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=15;strokeWidth=2;rounded=0;strokeColor=#263445;edgeStyle=orthogonalEdgeStyle;curved=0;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.2;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=open;endFill=0;endSize=12;" edge="1" parent="1" source="SimulacionHospitalaria" target="Observador">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="-14" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="m_obs1" value="1" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=15;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="668" y="190" width="30" height="24" as="geometry" />
+    </mxCell>
+    <mxCell id="m_obs2" value="0..1" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=15;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="794" y="177" width="40" height="24" as="geometry" />
+    </mxCell>
+    <mxCell id="e_coord" value="crea" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=15;strokeWidth=2;rounded=0;strokeColor=#263445;edgeStyle=orthogonalEdgeStyle;curved=0;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=diamondThin;startFill=1;startSize=14;endArrow=none;" edge="1" parent="1" source="SimulacionHospitalaria" target="Coordinador">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="-14" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="m_c1" value="1" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=15;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="668" y="368" width="30" height="24" as="geometry" />
+    </mxCell>
+    <mxCell id="m_c2" value="0..*" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=15;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="794" y="449" width="40" height="24" as="geometry" />
+    </mxCell>
+    <mxCell id="e_tp" value="crea" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=15;strokeWidth=2;rounded=0;strokeColor=#263445;edgeStyle=orthogonalEdgeStyle;curved=0;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.8;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=diamondThin;startFill=1;startSize=14;endArrow=none;" edge="1" parent="1" source="SimulacionHospitalaria" target="TareaPaciente">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="-14" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="m_t1" value="1" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=15;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="668" y="545" width="30" height="24" as="geometry" />
+    </mxCell>
+    <mxCell id="m_t2" value="0..*" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=15;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="794" y="703" width="40" height="24" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>

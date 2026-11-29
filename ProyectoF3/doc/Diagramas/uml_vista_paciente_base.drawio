@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxGraphModel grid="1" gridSize="10" page="0" background="#FFFFFF">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" value="VISTA UML — CLASE BASE PACIENTE" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=none;align=left;" vertex="1" parent="1">
+      <mxGeometry x="30" y="14" width="750" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="Paciente" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=25;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;" vertex="1" parent="1">
+      <mxGeometry x="30" y="68" width="750" height="1238" as="geometry" />
+    </mxCell>
+    <mxCell id="Paciente_h" value="&lt;span style='font-size:20px;font-weight:normal;'&gt;«abstract»&lt;/span&gt;&lt;br&gt;&lt;i&gt;Paciente&lt;/i&gt;&lt;br&gt;&lt;span style='font-size:18px;font-weight:normal;'&gt;modelo.pacientes&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=27;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#E1D5E7;strokeColor=#9673A6;align=center;verticalAlign=middle;" vertex="1" parent="Paciente">
+      <mxGeometry x="0" y="0" width="750" height="90" as="geometry" />
+    </mxCell>
+    <mxCell id="Paciente_a" value="- nombre: String&lt;br&gt;- tratamiento: String&lt;br&gt;- estado: Paciente.Estado&lt;br&gt;- sistema: Sistema&lt;br&gt;- medico: Medico&lt;br&gt;- enfermero: Enfermero&lt;br&gt;- requiereTratamiento: boolean&lt;br&gt;- necesitaMedicamento: boolean&lt;br&gt;- medicamentoAutorizado: boolean" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=25;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="Paciente">
+      <mxGeometry x="0" y="90" width="750" height="295" as="geometry" />
+    </mxCell>
+    <mxCell id="Paciente_o" value="+ Paciente(nombre: String)&lt;br&gt;+ getNombre(): String&lt;br&gt;+ setNombre(nombre: String): void&lt;br&gt;+ getTratamiento(): String&lt;br&gt;+ setTratamiento(tratamiento: String): void&lt;br&gt;+ verTratamiento(): void&lt;br&gt;+ getEstado(): Paciente.Estado&lt;br&gt;+ setEstado(estado: Paciente.Estado): void&lt;br&gt;+ getSistema(): Sistema&lt;br&gt;+ setSistema(sistema: Sistema): void&lt;br&gt;+ getMedico(): Medico&lt;br&gt;+ setMedico(medico: Medico): void&lt;br&gt;+ getEnfermero(): Enfermero&lt;br&gt;+ setEnfermero(enfermero: Enfermero): void&lt;br&gt;+ getRequiereTratamiento(): boolean&lt;br&gt;+ setRequiereTratamiento(requiere: boolean): void&lt;br&gt;+ getNecesitaMedicamento(): boolean&lt;br&gt;+ setNecesitaMedicamento(necesita: boolean): void&lt;br&gt;+ getMedicamentoAutorizado(): boolean&lt;br&gt;+ autorizarMedicamento(jefe: JefeEnfermeria): boolean&lt;br&gt;+ &lt;i&gt;getEspecialidad(): int&lt;/i&gt;&lt;br&gt;# &lt;i&gt;buscarMedico(): Medico&lt;/i&gt;&lt;br&gt;+ registroEnSistema(sistema: Sistema): boolean&lt;br&gt;+ darAlta(): boolean&lt;br&gt;+ reingresar(): boolean&lt;br&gt;+ solicitarConsulta(): boolean&lt;br&gt;+ toString(): String" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=25;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#9673A6;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="Paciente">
+      <mxGeometry x="0" y="385" width="750" height="853" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>

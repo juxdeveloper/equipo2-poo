@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxGraphModel grid="1" gridSize="10" page="0" background="#FFFFFF">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" value="VISTA UML — PUNTO DE ENTRADA Y CONTROLADOR (MVC)" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=none;align=left;" vertex="1" parent="1">
+      <mxGeometry x="30" y="14" width="1370" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="Main" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#82B366;" vertex="1" parent="1">
+      <mxGeometry x="30" y="70" width="630" height="887" as="geometry" />
+    </mxCell>
+    <mxCell id="Main_h" value="Main&lt;br&gt;&lt;span style='font-size:17px;font-weight:normal;'&gt;(default)&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=26;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#D5E8D4;strokeColor=#82B366;align=center;verticalAlign=middle;" vertex="1" parent="Main">
+      <mxGeometry x="0" y="0" width="630" height="72" as="geometry" />
+    </mxCell>
+    <mxCell id="Main_a" value="- &lt;u&gt;entrada: Scanner&lt;/u&gt; {readOnly}&lt;br&gt;- &lt;u&gt;hospitales: List&amp;lt;Sistema&amp;gt;&lt;/u&gt; {readOnly}&lt;br&gt;- &lt;u&gt;hospital: Sistema&lt;/u&gt;&lt;br&gt;- &lt;u&gt;paciente: Paciente&lt;/u&gt;&lt;br&gt;- &lt;u&gt;cancelado: boolean&lt;/u&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#82B366;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="Main">
+      <mxGeometry x="0" y="72" width="630" height="161" as="geometry" />
+    </mxCell>
+    <mxCell id="Main_o" value="+ Main()&lt;br&gt;+ &lt;u&gt;main(args: String[]): void&lt;/u&gt;&lt;br&gt;- &lt;u&gt;iniciarCli(): void&lt;/u&gt;&lt;br&gt;- &lt;u&gt;texto(campo: String): String&lt;/u&gt;&lt;br&gt;- &lt;u&gt;numero(campo: String, minimo: int, &lt;/u&gt;&lt;br&gt;&lt;u&gt;    maximo: int): Integer&lt;/u&gt;&lt;br&gt;- &lt;u&gt;&amp;lt;T&amp;gt; elegir(lista: List&amp;lt;T&amp;gt;, campo: String): T&lt;/u&gt;&lt;br&gt;- &lt;u&gt;verEspecialidades(): void&lt;/u&gt;&lt;br&gt;- &lt;u&gt;especialidad(): Integer&lt;/u&gt;&lt;br&gt;- &lt;u&gt;cedula(): Integer&lt;/u&gt;&lt;br&gt;- &lt;u&gt;crearHospital(nombre: String): void&lt;/u&gt;&lt;br&gt;- &lt;u&gt;registrarMedico(): void&lt;/u&gt;&lt;br&gt;- &lt;u&gt;registrarEnfermero(): void&lt;/u&gt;&lt;br&gt;- &lt;u&gt;registrarPaciente(): void&lt;/u&gt;&lt;br&gt;- &lt;u&gt;activo(): Paciente&lt;/u&gt;&lt;br&gt;- &lt;u&gt;jefe(): JefeEnfermeria&lt;/u&gt;&lt;br&gt;- &lt;u&gt;tratar(): void&lt;/u&gt;&lt;br&gt;- &lt;u&gt;informar(correcto: boolean): void&lt;/u&gt;&lt;br&gt;- &lt;u&gt;descripcion(objeto: Object): String&lt;/u&gt;&lt;br&gt;- &lt;u&gt;verPaciente(actual: Paciente): void&lt;/u&gt;&lt;br&gt;- &lt;u&gt;listar(pacientes: List&amp;lt;Paciente&amp;gt;): void&lt;/u&gt;&lt;br&gt;- &lt;u&gt;demo(): void&lt;/u&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#82B366;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="Main">
+      <mxGeometry x="0" y="233" width="630" height="654" as="geometry" />
+    </mxCell>
+    <mxCell id="ControladorHospital" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="770" y="70" width="500" height="307" as="geometry" />
+    </mxCell>
+    <mxCell id="ControladorHospital_h" value="ControladorHospital&lt;br&gt;&lt;span style='font-size:17px;font-weight:normal;'&gt;controlador&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=26;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=center;verticalAlign=middle;" vertex="1" parent="ControladorHospital">
+      <mxGeometry x="0" y="0" width="500" height="72" as="geometry" />
+    </mxCell>
+    <mxCell id="ControladorHospital_a" value="- sistema: Sistema&lt;br&gt;- simulacion: SimulacionHospitalaria&lt;br&gt;- vista: VentanaHospital {readOnly}" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="ControladorHospital">
+      <mxGeometry x="0" y="72" width="500" height="103" as="geometry" />
+    </mxCell>
+    <mxCell id="ControladorHospital_o" value="+ ControladorHospital()&lt;br&gt;- cargarNuevaDemo(): void&lt;br&gt;- iniciarSimulacion(): void&lt;br&gt;- generarBitacora(): void" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="ControladorHospital">
+      <mxGeometry x="0" y="175" width="500" height="132" as="geometry" />
+    </mxCell>
+    <mxCell id="ControladorHospital_1" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="770" y="457" width="630" height="285" as="geometry" />
+    </mxCell>
+    <mxCell id="ControladorHospital_1_h" value="&lt;span style='font-size:19px;font-weight:normal;'&gt;«clase anónima»&lt;/span&gt;&lt;br&gt;ControladorHospital$1&lt;br&gt;&lt;span style='font-size:17px;font-weight:normal;'&gt;controlador&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=26;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=center;verticalAlign=middle;" vertex="1" parent="ControladorHospital_1">
+      <mxGeometry x="0" y="0" width="630" height="90" as="geometry" />
+    </mxCell>
+    <mxCell id="ControladorHospital_1_a" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="ControladorHospital_1">
+      <mxGeometry x="0" y="90" width="630" height="34" as="geometry" />
+    </mxCell>
+    <mxCell id="ControladorHospital_1_o" value="~ ControladorHospital$1()&lt;br&gt;+ alEvento(linea: String): void&lt;br&gt;+ alProgreso(atendidos: int, total: int): void&lt;br&gt;+ alFinalizar(): void&lt;br&gt;+ alError(msg: String): void" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=24;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;" vertex="1" parent="ControladorHospital_1">
+      <mxGeometry x="0" y="124" width="630" height="161" as="geometry" />
+    </mxCell>
+    <mxCell id="rel_0" value="«crea»" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=20;strokeWidth=2;rounded=0;strokeColor=#263445;edgeStyle=orthogonalEdgeStyle;curved=0;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;dashed=1;dashPattern=8 6;endArrow=open;endFill=0;endSize=12;" edge="1" parent="1" source="Main" target="ControladorHospital">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="-14" as="offset" />
+        <Array as="points">
+          <mxPoint x="682" y="513" />
+          <mxPoint x="682" y="223" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="rel_1" value="«crea»" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=20;strokeWidth=2;rounded=0;strokeColor=#263445;edgeStyle=orthogonalEdgeStyle;curved=0;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;exitPerimeter=0;entryPerimeter=0;dashed=1;dashPattern=8 6;endArrow=open;endFill=0;endSize=12;" edge="1" parent="1" source="ControladorHospital" target="ControladorHospital_1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="-14" as="offset" />
+        <Array as="points">
+          <mxPoint x="1020" y="435" />
+          <mxPoint x="1085" y="435" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+  </root>
+</mxGraphModel>

@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxGraphModel grid="1" gridSize="10" page="0" background="#FFFFFF">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" value="DIAGRAMA DE CLASE UML — Bitacora (MVC: Modelo)" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=22;fontStyle=1;rounded=0;text;strokeColor=none;fillColor=none;align=left;" vertex="1" parent="1">
+      <mxGeometry x="40" y="20" width="760" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="Bitacora" value="" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;" vertex="1" parent="1">
+      <mxGeometry x="40" y="100" width="540" height="400" as="geometry" />
+    </mxCell>
+    <mxCell id="Bitacora_h" value="Bitacora&lt;br&gt;&lt;span style='font-size:12px;font-weight:normal;'&gt;modelo.archivos&lt;/span&gt;" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=18;fontStyle=1;strokeWidth=2;rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=center;verticalAlign=middle;" vertex="1" parent="Bitacora">
+      <mxGeometry x="0" y="0" width="540" height="56" as="geometry" />
+    </mxCell>
+    <mxCell id="Bitacora_a" value="- &lt;u&gt;HORA: DateTimeFormatter&lt;/u&gt; {readOnly}&lt;br&gt;- &lt;u&gt;FECHA_HORA: DateTimeFormatter&lt;/u&gt; {readOnly}&lt;br&gt;- &lt;u&gt;ARCHIVO_FMT: DateTimeFormatter&lt;/u&gt; {readOnly}&lt;br&gt;- eventos: List&amp;lt;String&amp;gt; {readOnly}&lt;br&gt;- inicio: LocalDateTime&lt;br&gt;- fin: LocalDateTime" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="Bitacora">
+      <mxGeometry x="0" y="56" width="540" height="160" as="geometry" />
+    </mxCell>
+    <mxCell id="Bitacora_o" value="+ Bitacora()&lt;br&gt;+ iniciar(): void&lt;br&gt;+ registrar(mensaje: String): String&lt;br&gt;+ finalizar(): void&lt;br&gt;+ getEventos(): List&amp;lt;String&amp;gt;&lt;br&gt;+ guardarArchivo(pacientes: List&amp;lt;Paciente&amp;gt;): Path&lt;br&gt;- construirContenido(pacientes: List&amp;lt;Paciente&amp;gt;): String" style="html=1;fontFamily=Liberation Sans;fontColor=#263445;fontSize=16;strokeWidth=2;rounded=0;fillColor=#FFFFFF;strokeColor=#6C8EBF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="Bitacora">
+      <mxGeometry x="0" y="216" width="540" height="184" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>
