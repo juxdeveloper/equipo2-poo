@@ -1,6 +1,6 @@
-package personal;
-import pacientes.Paciente;
-import pacientes.PacienteGeneral;
+package modelo.personal;
+import modelo.pacientes.Paciente;
+import modelo.pacientes.PacienteGeneral;
 /** Médico responsable de la consulta general. */
 public class MedicoGeneral extends Medico {
     private final String servicio = "Consulta general";

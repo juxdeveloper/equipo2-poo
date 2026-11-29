@@ -1,5 +1,5 @@
-package pacientes;
-import personal.Medico;
+package modelo.pacientes;
+import modelo.personal.Medico;
 /** Paciente que requiere una especialidad del catálogo. */
 public class PacienteEspecialidad extends Paciente {
     private final int especialidad;

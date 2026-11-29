@@ -1,6 +1,6 @@
-package pacientes;
-import personal.*;
-import sistema.Sistema;
+package modelo.pacientes;
+import modelo.personal.*;
+import modelo.sistema.Sistema;
 /** Datos y estado de un paciente del hospital. */
 public abstract class Paciente {
     /** Etapas de atención del paciente. */
@@ -11,6 +11,7 @@ public abstract class Paciente {
     private Sistema sistema;
     private Medico medico;
     private Enfermero enfermero;
+    private boolean requiereTratamiento = Math.random() < 0.7;
     private boolean necesitaMedicamento = Math.random() < 0.5;
     private boolean medicamentoAutorizado;
     /** Crea un paciente en espera, con necesidad de medicamento aleatoria. */
@@ -39,7 +40,7 @@ public abstract class Paciente {
     /** Obtiene estado. */
     public Estado getEstado() { return estado; }
     /** Actualiza estado. */
-    public void setEstado(Estado estado) {
+    public synchronized void setEstado(Estado estado) {
         if (estado == null || estado == this.estado) return;
         if (this.estado == Estado.EN_ESPERA && estado == Estado.EN_CONSULTA) {
             if (medico != null && medico.getEnConsulta() == this) {
@@ -50,7 +51,8 @@ public abstract class Paciente {
                     && (!necesitaMedicamento || medicamentoAutorizado)) {
                 this.estado = estado;
             }
-        } else if (this.estado == Estado.EN_TRATAMIENTO && estado == Estado.EN_ALTA) {
+        } else if ((this.estado == Estado.EN_TRATAMIENTO || (this.estado == Estado.EN_CONSULTA && !requiereTratamiento))
+                && estado == Estado.EN_ALTA) {
             if (medico == null && enfermero == null) {
                 this.estado = estado;
             }
@@ -71,7 +73,7 @@ public abstract class Paciente {
     /** Obtiene medico. */
     public Medico getMedico() { return medico; }
     /** Actualiza medico. */
-    public void setMedico(Medico medico) {
+    public synchronized void setMedico(Medico medico) {
         if (medico == null) {
             if (this.medico == null || (!this.medico.tienePaciente(this) && this.medico.getEnConsulta() != this)) {
                 this.medico = null;
@@ -88,7 +90,7 @@ public abstract class Paciente {
     /** Obtiene enfermero. */
     public Enfermero getEnfermero() { return enfermero; }
     /** Actualiza enfermero. */
-    public void setEnfermero(Enfermero enfermero) {
+    public synchronized void setEnfermero(Enfermero enfermero) {
         if (enfermero == null) {
             if (this.enfermero == null || !this.enfermero.getPacientes().contains(this)) {
                 this.enfermero = null;
@@ -103,6 +105,18 @@ public abstract class Paciente {
             this.enfermero = enfermero;
         }
     }
+    /** Indica si el paciente requiere tratamiento posterior a la consulta. */
+    public boolean getRequiereTratamiento() { return requiereTratamiento; }
+    /** Ajusta si requiere tratamiento mientras permanece en espera. */
+    public synchronized void setRequiereTratamiento(boolean requiere) {
+        if (estado == Estado.EN_ESPERA) {
+            requiereTratamiento = requiere;
+            if (!requiere) {
+                necesitaMedicamento = false;
+                medicamentoAutorizado = false;
+            }
+        }
+    }
     /** Indica si el paciente necesita medicamento controlado. */
     public boolean getNecesitaMedicamento() { return necesitaMedicamento; }
     /** Permite corregir el requerimiento antes de iniciar la atención. */
@@ -115,7 +129,7 @@ public abstract class Paciente {
     /** Indica si el supervisor autorizó el medicamento. */
     public boolean getMedicamentoAutorizado() { return medicamentoAutorizado; }
     /** Guarda la autorización de un supervisor de la misma área. */
-    public boolean autorizarMedicamento(JefeEnfermeria jefe) {
+    public synchronized boolean autorizarMedicamento(JefeEnfermeria jefe) {
         if (sistema == null || !necesitaMedicamento || jefe == null || jefe.getSistema() != sistema
                 || jefe.getEspecialidad() != getEspecialidad() || !sistema.getEnfermeros().contains(jefe)) return false;
         medicamentoAutorizado = true;
@@ -127,9 +141,9 @@ public abstract class Paciente {
     protected abstract Medico buscarMedico();
     /** Registra el objeto en el hospital. */
     public boolean registroEnSistema(Sistema sistema) { return sistema != null && sistema.registroPaciente(this); }
-    /** Da de alta al paciente al finalizar su tratamiento, liberando médico y enfermero. */
-    public boolean darAlta() {
-        if (estado != Estado.EN_TRATAMIENTO) return false;
+    /** Da de alta al paciente al finalizar su atención, liberando médico y enfermero. */
+    public synchronized boolean darAlta() {
+        if (estado != Estado.EN_TRATAMIENTO && !(estado == Estado.EN_CONSULTA && !requiereTratamiento)) return false;
         if (medico != null) {
             medico.liberarPaciente(this);
             setMedico(null);
@@ -144,7 +158,7 @@ public abstract class Paciente {
         return true;
     }
     /** Permite que un paciente dado de alta vuelva a la lista de espera para nueva consulta. */
-    public boolean reingresar() {
+    public synchronized boolean reingresar() {
         if (estado != Estado.EN_ALTA || medico != null || enfermero != null) return false;
         setEstado(Estado.EN_ESPERA);
         return true;

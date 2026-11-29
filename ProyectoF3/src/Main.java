@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Scanner;
-import pacientes.*;
-import personal.*;
-import sistema.Sistema;
+import modelo.pacientes.*;
+import modelo.personal.*;
+import modelo.sistema.Sistema;
 
 /** Menú para registrar, atender y supervisar un hospital. */
 public class Main {
@@ -16,11 +16,14 @@ public class Main {
     private static Paciente paciente;
     private static boolean cancelado;
 
-    /**
-     * Ejecuta el menú hasta salir o cerrar la consola.
-     * @param args argumentos de consola, no utilizados
-     */
+    /** Inicia la interfaz gráfica o el modo consola con --cli. */
     public static void main(String[] args) {
+        if (args.length > 0 && "--cli".equalsIgnoreCase(args[0])) { iniciarCli(); return; }
+        javax.swing.SwingUtilities.invokeLater(() -> new controlador.ControladorHospital());
+    }
+
+    /** Ejecuta el menú de consola hasta salir o cerrar la entrada. */
+    private static void iniciarCli() {
         boolean limpiar = true;
         while (true) {
             if (limpiar) {
@@ -336,7 +339,7 @@ public class Main {
             System.out.println("ERROR : El paciente debe estar en consulta.");
             return;
         }
-        interfaces.AtencionMedica atencion = actual.getMedico();
+        modelo.interfaces.AtencionMedica atencion = actual.getMedico();
         if (atencion == null) {
             System.out.println("ERROR : El paciente no tiene médico asignado.");
             return;
@@ -391,26 +394,12 @@ public class Main {
         if (lista.isEmpty()) System.out.println("INFO : Sin pacientes.");
     }
 
-    /** Crea datos independientes para demostrar atención y supervisión. */
+    /** Carga un hospital de demostración y selecciona su primer paciente. */
     private static void demo() {
-        crearHospital("Hospital Demo " + (hospitales.size() + 1));
-        hospital.registroEspecialidad(2, "Cardiología");
-        hospital.registroEspecialidad(7, "Neurología");
-        new MedicoGeneral("Ana Torres", 100001).registroEnSistema(hospital);
-        new MedicoEspecialista("Luis Herrera", 100002, 2).registroEnSistema(hospital);
-        new MedicoEspecialista("Julia Mora", 100003, 7).registroEnSistema(hospital);
-        int cedula = 200001;
-        for (int id : hospital.getEspecialidades().keySet()) {
-            new EnfermeroEspecialista("Enfermero matutino " + id, cedula++, id).registroEnSistema(hospital);
-            Enfermero tarde = new EnfermeroEspecialista("Enfermero vespertino " + id, cedula++, id);
-            tarde.setTurno(true); tarde.registroEnSistema(hospital);
-            new JefeEnfermeria("Supervisor del área " + id, cedula++, id).registroEnSistema(hospital);
-        }
-        Paciente[] datos = { new PacienteGeneral("López García, María"), new PacienteGeneral("Zamora Ruiz, Carlos"),
-            new PacienteEspecialidad("Aguilar Pérez, Elena", 2), new PacienteEspecialidad("Torres Díaz, Pedro", 2),
-            new PacienteEspecialidad("Méndez Soto, Julia", 7), new PacienteEspecialidad("Ruiz Cano, Diego", 7) };
-        for (Paciente actual : datos) actual.registroEnSistema(hospital);
-        paciente = datos[0];
-        System.out.println("INFO : Demo lista: 3 áreas, 3 médicos, 6 enfermeros, 3 supervisores y 6 pacientes en espera.");
+        Sistema nuevo = Sistema.cargarDemoAleatoria();
+        hospitales.add(nuevo);
+        hospital = nuevo;
+        paciente = nuevo.getPacientes().isEmpty() ? null : nuevo.getPacientes().get(0);
+        System.out.println("INFO : Demo cargada: " + hospital.getNombreHospital());
     }
 }

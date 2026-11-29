@@ -1,0 +1,92 @@
+=== BITACORA DE SIMULACION HOSPITALARIA ===
+Inicio: 2026-11-28 21:44:19
+Fin:    2026-11-28 21:44:28
+
+--- Acontecimientos (orden cronológico) ---
+[21:44:19] Inicio de simulación en Hospital Universitario #428 | Médicos: 4 | Enfermeros: 7 | Pacientes: 12
+[21:44:19] Médico registrado: Diego Torres (Medicina general)
+[21:44:19] Médico registrado: Elena Torres (Medicina general)
+[21:44:19] Médico registrado: Sofía García (Dermatología)
+[21:44:19] Médico registrado: Lucía Pérez (Ginecología)
+[21:44:19] Enfermero registrado: Carlos Soto (Medicina general, turno Matutino)
+[21:44:19] Enfermero registrado: Pedro Ruiz (Medicina general, turno Matutino)
+[21:44:19] Enfermero registrado: Julia López (Dermatología, turno Vespertino)
+[21:44:19] Enfermero registrado: Julia Pérez (Ginecología, turno Vespertino)
+[21:44:19] Paciente en espera: Zamora Zamora, Julia (Ginecología)
+[21:44:19] Paciente en espera: Ruiz Zamora, Elena (Medicina general)
+[21:44:19] Paciente en espera: Pérez Aguilar, Ana (Dermatología)
+[21:44:19] Paciente en espera: Zamora García, Luis (Medicina general)
+[21:44:19] Paciente en espera: Díaz Méndez, Sofía (Medicina general)
+[21:44:19] Paciente en espera: Pérez Zamora, Ana (Ginecología)
+[21:44:19] Paciente en espera: Torres López, Ana (Medicina general)
+[21:44:19] Paciente en espera: Díaz Ruiz, Sofía (Dermatología)
+[21:44:19] Paciente en espera: Aguilar Cano, Elena (Medicina general)
+[21:44:19] Paciente en espera: Torres Zamora, Jorge (Ginecología)
+[21:44:19] Paciente en espera: Torres Aguilar, Pedro (Medicina general)
+[21:44:19] Paciente en espera: Méndez Herrera, Sofía (Dermatología)
+[21:44:19] Supervisión de Jorge Cano en Medicina general: 2 enfermero(s) asignado(s).
+[21:44:19] Supervisión de Carlos López en Dermatología: 1 enfermero(s) asignado(s).
+[21:44:19] Supervisión de Ana García en Ginecología: 1 enfermero(s) asignado(s).
+[21:44:19] Consulta iniciada: Ruiz Zamora, Elena con Diego Torres (Medicina general).
+[21:44:19] Consulta iniciada: Zamora Zamora, Julia con Lucía Pérez (Ginecología).
+[21:44:19] Consulta iniciada: Pérez Aguilar, Ana con Sofía García (Dermatología).
+[21:44:20] Consulta finalizada: Zamora Zamora, Julia con Lucía Pérez.
+[21:44:20] Consulta iniciada: Pérez Zamora, Ana con Lucía Pérez (Ginecología).
+[21:44:20] Medicamento autorizado por Ana García para Zamora Zamora, Julia.
+[21:44:20] Consulta finalizada: Ruiz Zamora, Elena con Diego Torres.
+[21:44:20] Consulta finalizada: Pérez Aguilar, Ana con Sofía García.
+[21:44:21] Consulta finalizada: Pérez Zamora, Ana con Lucía Pérez.
+[21:44:21] Tratamiento iniciado: Zamora Zamora, Julia con Julia Pérez (Vespertino).
+[21:44:21] Consulta iniciada: Díaz Méndez, Sofía con Elena Torres (Medicina general).
+[21:44:22] Consulta finalizada: Díaz Méndez, Sofía con Elena Torres.
+[21:44:22] Consulta iniciada: Torres López, Ana con Diego Torres (Medicina general).
+[21:44:22] Medicamento autorizado por Jorge Cano para Díaz Méndez, Sofía.
+[21:44:22] Tratamiento iniciado: Díaz Méndez, Sofía con Carlos Soto (Matutino).
+[21:44:23] Consulta finalizada: Torres López, Ana con Diego Torres.
+[21:44:23] Consulta iniciada: Zamora García, Luis con Elena Torres (Medicina general).
+[21:44:23] Consulta iniciada: Díaz Ruiz, Sofía con Sofía García (Dermatología).
+[21:44:24] Consulta finalizada: Zamora García, Luis con Elena Torres.
+[21:44:24] Medicamento autorizado por Jorge Cano para Zamora García, Luis.
+[21:44:24] Consulta iniciada: Aguilar Cano, Elena con Elena Torres (Medicina general).
+[21:44:24] Consulta finalizada: Díaz Ruiz, Sofía con Sofía García.
+[21:44:25] Consulta finalizada: Aguilar Cano, Elena con Elena Torres.
+[21:44:25] Consulta iniciada: Torres Aguilar, Pedro con Elena Torres (Medicina general).
+[21:44:25] Consulta iniciada: Méndez Herrera, Sofía con Sofía García (Dermatología).
+[21:44:25] Consulta iniciada: Torres Zamora, Jorge con Lucía Pérez (Ginecología).
+[21:44:25] Tratamiento iniciado: Ruiz Zamora, Elena con Carlos Soto (Matutino).
+[21:44:25] Alta directa sin tratamiento: Pérez Aguilar, Ana.
+[21:44:26] Consulta finalizada: Méndez Herrera, Sofía con Sofía García.
+[21:44:26] Medicamento autorizado por Carlos López para Méndez Herrera, Sofía.
+[21:44:26] Consulta finalizada: Torres Aguilar, Pedro con Elena Torres.
+[21:44:26] Consulta finalizada: Torres Zamora, Jorge con Lucía Pérez.
+[21:44:26] Tratamiento iniciado: Pérez Zamora, Ana con Julia Pérez (Vespertino).
+[21:44:26] Tratamiento finalizado y alta: Zamora Zamora, Julia (Julia Pérez).
+[21:44:26] Tratamiento finalizado y alta: Díaz Méndez, Sofía (Carlos Soto).
+[21:44:26] Tratamiento iniciado: Torres López, Ana con Carlos Soto (Matutino).
+[21:44:26] Tratamiento iniciado: Zamora García, Luis con Pedro Ruiz (Matutino).
+[21:44:26] Tratamiento iniciado: Díaz Ruiz, Sofía con Julia López (Vespertino).
+[21:44:26] Alta directa sin tratamiento: Aguilar Cano, Elena.
+[21:44:26] Tratamiento iniciado: Méndez Herrera, Sofía con Julia López (Vespertino).
+[21:44:26] Tratamiento finalizado y alta: Ruiz Zamora, Elena (Carlos Soto).
+[21:44:26] Alta directa sin tratamiento: Torres Zamora, Jorge.
+[21:44:26] Alta directa sin tratamiento: Torres Aguilar, Pedro.
+[21:44:28] Tratamiento finalizado y alta: Pérez Zamora, Ana (Julia Pérez).
+[21:44:28] Tratamiento finalizado y alta: Torres López, Ana (Carlos Soto).
+[21:44:28] Tratamiento finalizado y alta: Zamora García, Luis (Pedro Ruiz).
+[21:44:28] Tratamiento finalizado y alta: Díaz Ruiz, Sofía (Julia López).
+[21:44:28] Tratamiento finalizado y alta: Méndez Herrera, Sofía (Julia López).
+[21:44:28] Resumen de simulación: 12 de 12 paciente(s) atendido(s).
+
+--- Resumen de pacientes atendidos (12) ---
+ * Zamora Zamora, Julia | Ginecología | EN_ALTA
+ * Ruiz Zamora, Elena | Medicina general | EN_ALTA
+ * Pérez Aguilar, Ana | Dermatología | EN_ALTA
+ * Zamora García, Luis | Medicina general | EN_ALTA
+ * Díaz Méndez, Sofía | Medicina general | EN_ALTA
+ * Pérez Zamora, Ana | Ginecología | EN_ALTA
+ * Torres López, Ana | Medicina general | EN_ALTA
+ * Díaz Ruiz, Sofía | Dermatología | EN_ALTA
+ * Aguilar Cano, Elena | Medicina general | EN_ALTA
+ * Torres Zamora, Jorge | Ginecología | EN_ALTA
+ * Torres Aguilar, Pedro | Medicina general | EN_ALTA
+ * Méndez Herrera, Sofía | Dermatología | EN_ALTA

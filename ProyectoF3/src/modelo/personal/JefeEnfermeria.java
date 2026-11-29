@@ -1,7 +1,7 @@
-package personal;
+package modelo.personal;
 import java.util.ArrayList;
 import java.util.List;
-import pacientes.Paciente;
+import modelo.pacientes.Paciente;
 /** Supervisor de turnos, asignaciones y medicamentos de una especialidad. */
 public class JefeEnfermeria extends Enfermero {
     private final int areaEspecialidad;
@@ -15,7 +15,9 @@ public class JefeEnfermeria extends Enfermero {
     }
     /** Obtiene el ID del área supervisada. */
     public int getAreaEspecialidad() { return areaEspecialidad; }
+    /** Obtiene la especialidad del área supervisada. */
     @Override public int getEspecialidad() { return areaEspecialidad; }
+    /** Un jefe de enfermería no atiende pacientes directamente. */
     @Override protected boolean puedeAtender(Paciente paciente) { return false; }
     /** El jefe coordina; el tratamiento corresponde al enfermero asignado. */
     @Override public boolean darTratamiento(Paciente paciente) { return false; }

@@ -1,5 +1,5 @@
-package pacientes;
-import personal.Medico;
+package modelo.pacientes;
+import modelo.personal.Medico;
 /** Paciente de medicina general. */
 public class PacienteGeneral extends Paciente {
     private String motivoConsulta;

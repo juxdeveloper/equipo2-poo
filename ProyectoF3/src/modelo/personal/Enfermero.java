@@ -1,11 +1,11 @@
-package personal;
+package modelo.personal;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import interfaces.AtencionMedica;
-import pacientes.Paciente;
-import sistema.Sistema;
+import modelo.interfaces.AtencionMedica;
+import modelo.pacientes.Paciente;
+import modelo.sistema.Sistema;
 /** Personal de enfermería con turno y hasta tres pacientes. */
 public abstract class Enfermero implements AtencionMedica {
     private String nombre;
@@ -48,7 +48,7 @@ public abstract class Enfermero implements AtencionMedica {
     /** Obtiene el nombre del turno. */
     public String nombreTurno() { return turno ? "Vespertino" : "Matutino"; }
     /** Obtiene el número de pacientes. */
-    public int getNoPacientes() { return pacientes.size(); }
+    public synchronized int getNoPacientes() { return pacientes.size(); }
     /** Obtiene una copia no modificable de los pacientes. */
     public List<Paciente> getPacientes() { return List.copyOf(pacientes); }
     /** Obtiene sistema. */
@@ -73,12 +73,15 @@ public abstract class Enfermero implements AtencionMedica {
         JefeEnfermeria jefe = sistema.buscarJefe(getEspecialidad());
         return jefe != null && jefe.autorizarMedicamentos(paciente);
     }
-    @Override public boolean darTratamiento(Paciente paciente) {
+    /** Inicia el tratamiento de un paciente autorizado si hay cupo disponible. */
+    @Override public synchronized boolean darTratamiento(Paciente paciente) {
         if (sistema == null || !sistema.getEnfermeros().contains(this)
                 || !puedeAtender(paciente) || pacientes.size() >= 3 || pacientes.contains(paciente)
                 || paciente.getEnfermero() != null || paciente.getEstado() != Paciente.Estado.EN_CONSULTA
-                || paciente.getMedico() == null || paciente.getMedico().getEnConsulta() != paciente
-                || !solicitarAutorizacion(paciente)) return false;
+                || paciente.getMedico() == null || !solicitarAutorizacion(paciente)) return false;
+        if (paciente.getMedico().getEnConsulta() == paciente) {
+            paciente.getMedico().finalizarConsulta(paciente);
+        }
         pacientes.add(paciente);
         paciente.setEnfermero(this);
         paciente.setEstado(Paciente.Estado.EN_TRATAMIENTO);
@@ -86,14 +89,15 @@ public abstract class Enfermero implements AtencionMedica {
         return true;
     }
     /** Libera a un paciente asignado para desocupar un lugar del cupo de tres. */
-    public boolean liberarPaciente(Paciente paciente) {
+    public synchronized boolean liberarPaciente(Paciente paciente) {
         if (paciente == null || !pacientes.contains(paciente)) return false;
         pacientes.remove(paciente);
         if (paciente.getEnfermero() == this) paciente.setEnfermero(null);
+        notifyAll();
         return true;
     }
     /** Traslada un paciente solamente con un supervisor de su área. */
-    public boolean trasladarPaciente(Paciente paciente, Enfermero nuevo, JefeEnfermeria jefe) {
+    public synchronized boolean trasladarPaciente(Paciente paciente, Enfermero nuevo, JefeEnfermeria jefe) {
         if (jefe == null || !jefe.supervisa(this) || nuevo == this || !jefe.supervisa(nuevo)
                 || !pacientes.contains(paciente) || paciente.getEnfermero() != this
                 || paciente.getEstado() != Paciente.Estado.EN_TRATAMIENTO

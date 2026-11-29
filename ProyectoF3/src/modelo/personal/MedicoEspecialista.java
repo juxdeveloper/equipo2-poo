@@ -1,6 +1,6 @@
-package personal;
-import pacientes.Paciente;
-import pacientes.PacienteEspecialidad;
+package modelo.personal;
+import modelo.pacientes.Paciente;
+import modelo.pacientes.PacienteEspecialidad;
 /** Médico que atiende una sola especialidad. */
 public class MedicoEspecialista extends Medico {
     private final int especialidad;

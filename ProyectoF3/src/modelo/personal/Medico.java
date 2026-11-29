@@ -1,13 +1,13 @@
-package personal;
+package modelo.personal;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import interfaces.AtencionMedica;
-import pacientes.Paciente;
-import pacientes.PacienteEspecialidad;
-import pacientes.PacienteGeneral;
-import sistema.Sistema;
+import modelo.interfaces.AtencionMedica;
+import modelo.pacientes.Paciente;
+import modelo.pacientes.PacienteEspecialidad;
+import modelo.pacientes.PacienteGeneral;
+import modelo.sistema.Sistema;
 
 /** Médico con hasta diez pacientes y una sola consulta activa. */
 public abstract class Medico implements AtencionMedica {
@@ -36,7 +36,7 @@ public abstract class Medico implements AtencionMedica {
     /** Obtiene cedula. */
     public int getCedula() { return cedula; }
     /** Obtiene el número de pacientes. */
-    public int getNoPacientes() { return pacientes.size(); }
+    public synchronized int getNoPacientes() { return pacientes.size(); }
     /** Obtiene una copia no modificable de los pacientes. */
     public List<Paciente> getPacientes() { return List.copyOf(pacientes); }
     /** Obtiene paciente. */
@@ -56,13 +56,13 @@ public abstract class Medico implements AtencionMedica {
     }    
 
     /** Obtiene el paciente que está en consulta. */
-    public Paciente getEnConsulta() { return enConsulta; }
+    public synchronized Paciente getEnConsulta() { return enConsulta; }
     /** Obtiene especialidad. */
     public abstract int getEspecialidad();
     /** Registra el objeto en el hospital. */
     public boolean registroEnSistema(Sistema sistema) { return sistema != null && sistema.registroMedico(this); }
     /** Agrega un paciente compatible sin superar el cupo. */
-    public boolean addPaciente(Paciente paciente) {
+    public synchronized boolean addPaciente(Paciente paciente) {
         if (paciente == null || sistema == null || paciente.getSistema() != sistema
                 || paciente.getEspecialidad() != getEspecialidad() || pacientes.size() >= 10
                 || paciente.getMedico() != null || pacientes.contains(paciente)) return false;
@@ -81,19 +81,26 @@ public abstract class Medico implements AtencionMedica {
     /** Solicita un paciente en espera de la misma especialidad. */
     public boolean solicitarPacienteDisponible() { return solicitarPaciente() != null; }
     /** Inicia una consulta cuando el médico y el paciente están disponibles. */
-    public boolean darConsulta(Paciente paciente) {
+    public synchronized boolean darConsulta(Paciente paciente) {
         if (!pacientes.contains(paciente) || enConsulta != null || paciente.getEstado() != Paciente.Estado.EN_ESPERA) return false;
         enConsulta = paciente;
         paciente.setEstado(Paciente.Estado.EN_CONSULTA);
         return true;
     }
-    @Override public boolean darTratamiento(Paciente paciente) {
+    /** Finaliza la consulta activa del paciente y notifica a hilos en espera. */
+    public synchronized boolean finalizarConsulta(Paciente paciente) {
+        if (paciente == null || enConsulta != paciente) return false;
+        enConsulta = null;
+        notifyAll();
+        return true;
+    }
+    @Override public synchronized boolean darTratamiento(Paciente paciente) {
         if (paciente == null || sistema == null || enConsulta != paciente || !sistema.asignarPaciente(paciente)) return false;
         enConsulta = null;
         return true;
     }
     /** Remueve a un paciente de la lista del médico para liberar su cupo de 10. */
-    public boolean liberarPaciente(Paciente paciente) {
+    public synchronized boolean liberarPaciente(Paciente paciente) {
         if (paciente == null || enConsulta == paciente || !pacientes.contains(paciente)) return false;
         return pacientes.remove(paciente);
     }

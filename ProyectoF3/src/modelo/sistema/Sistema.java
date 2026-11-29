@@ -1,10 +1,8 @@
-package sistema;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import pacientes.*;
-import personal.*;
+package modelo.sistema;
+import java.util.*;
+import modelo.excepciones.AsignacionHospitalException;
+import modelo.pacientes.*;
+import modelo.personal.*;
 /** Registra personas y asigna atención dentro de un hospital. */
 public class Sistema {
     private String nombreHospital;
@@ -41,7 +39,7 @@ public class Sistema {
     /** Obtiene una copia no modificable de los pacientes. */
     public List<Paciente> getPacientes() { return List.copyOf(pacientes); }
     /** Obtiene el catálogo sin permitir cambios externos. */
-    public Map<Integer, String> getEspecialidades() { return java.util.Collections.unmodifiableMap(especialidades); }
+    public Map<Integer, String> getEspecialidades() { return Collections.unmodifiableMap(especialidades); }
     /** Obtiene el nombre asociado al ID. */
     public String nombreEspecialidad(int id) { return especialidades.getOrDefault(id, "Sin especialidad"); }
     /** Agrega un ID y nombre al catálogo. */
@@ -123,6 +121,39 @@ public class Sistema {
         for (Enfermero enfermero : enfermeros) if (enfermero.darTratamiento(paciente)) return true;
         return false;
     }
+    /** Asigna un paciente a un médico validando compatibilidad y cupo. */
+    public synchronized void asignarMedicoValidado(Paciente p, Medico m) throws AsignacionHospitalException {
+        if (p == null || m == null) {
+            throw new AsignacionHospitalException("ERROR : El paciente y el médico no pueden ser nulos.");
+        }
+        if (m.getEspecialidad() != p.getEspecialidad()) {
+            throw new AsignacionHospitalException("ERROR : La especialidad del médico no coincide con la del paciente.");
+        }
+        if (m.getNoPacientes() >= 10) {
+            throw new AsignacionHospitalException("ERROR : El médico ya alcanzó el cupo máximo de 10 pacientes.");
+        }
+        if (!m.addPaciente(p)) {
+            throw new AsignacionHospitalException("ERROR : No se pudo asignar el paciente al médico.");
+        }
+    }
+    /** Asigna tratamiento con un enfermero especialista validando rol, área y cupo. */
+    public synchronized void asignarEnfermeroValidado(Paciente p, Enfermero e) throws AsignacionHospitalException {
+        if (p == null || e == null) {
+            throw new AsignacionHospitalException("ERROR : El paciente y el enfermero no pueden ser nulos.");
+        }
+        if (e instanceof JefeEnfermeria) {
+            throw new AsignacionHospitalException("ERROR : Un jefe de enfermería no puede administrar tratamiento.");
+        }
+        if (e.getEspecialidad() != p.getEspecialidad()) {
+            throw new AsignacionHospitalException("ERROR : La especialidad del enfermero no coincide con la del paciente.");
+        }
+        if (e.getNoPacientes() >= 3) {
+            throw new AsignacionHospitalException("ERROR : El enfermero ya alcanzó el cupo máximo de 3 pacientes.");
+        }
+        if (!e.darTratamiento(p)) {
+            throw new AsignacionHospitalException("ERROR : No se pudo asignar el tratamiento al paciente.");
+        }
+    }
     /** Obtiene los supervisores registrados de la especialidad (hasta dos). */
     public List<JefeEnfermeria> buscarJefes(int especialidad) {
         List<JefeEnfermeria> jefes = new ArrayList<>();
@@ -139,5 +170,77 @@ public class Sistema {
     public JefeEnfermeria buscarJefe(int especialidad) {
         List<JefeEnfermeria> jefes = buscarJefes(especialidad);
         return jefes.isEmpty() ? null : jefes.get(0);
+    }
+    /** Crea un hospital demo aleatorio cubriendo áreas, turnos y rutas base de atención. */
+    public static Sistema cargarDemoAleatoria() {
+        Random rnd = new Random();
+        String[] hospitales = {"Hospital Central", "Hospital San José", "Hospital Universitario", "Clínica del Norte"};
+        Sistema s = new Sistema(hospitales[rnd.nextInt(hospitales.length)] + " #" + (100 + rnd.nextInt(900)));
+        int[] espIds = {2, 3, 4, 5, 6, 7, 8, 9};
+        String[] espNoms = {"Cardiología", "Pediatría", "Neurología", "Traumatología", "Dermatología", "Oftalmología", "Ginecología", "Oncología"};
+        List<Integer> idx = new ArrayList<>();
+        for (int i = 0; i < espIds.length; i++) idx.add(i);
+        Collections.shuffle(idx, rnd);
+        int esp1 = espIds[idx.get(0)], esp2 = espIds[idx.get(1)];
+        s.registroEspecialidad(esp1, espNoms[idx.get(0)]);
+        s.registroEspecialidad(esp2, espNoms[idx.get(1)]);
+
+        String[] nombres = {"Ana", "Luis", "María", "Carlos", "Elena", "Pedro", "Julia", "Diego", "Sofía", "Jorge", "Lucía", "Mateo"};
+        String[] apellidos = {"López", "García", "Zamora", "Ruiz", "Aguilar", "Pérez", "Torres", "Díaz", "Méndez", "Soto", "Cano", "Herrera"};
+        String[] motivos = {"Chequeo general", "Fiebre", "Dolor de cabeza", "Control preventivo", "Malestar estomacal", "Tos persistente"};
+        int ced = 100000 + rnd.nextInt(800000);
+        Set<String> usados = new HashSet<>();
+
+        s.registroMedico(new MedicoGeneral(nombreSimple(rnd, usados, nombres, apellidos), ced++));
+        s.registroMedico(new MedicoGeneral(nombreSimple(rnd, usados, nombres, apellidos), ced++));
+        s.registroMedico(new MedicoEspecialista(nombreSimple(rnd, usados, nombres, apellidos), ced++, esp1));
+        s.registroMedico(new MedicoEspecialista(nombreSimple(rnd, usados, nombres, apellidos), ced++, esp2));
+
+        int[] areasEnf = {1, 1, esp1, esp2};
+        List<Boolean> turnos = new ArrayList<>(List.of(false, true, false, true));
+        Collections.shuffle(turnos, rnd);
+        for (int i = 0; i < areasEnf.length; i++) {
+            Enfermero e = new EnfermeroEspecialista(nombreSimple(rnd, usados, nombres, apellidos), ced++, areasEnf[i]);
+            e.setTurno(turnos.get(i));
+            s.registroEnfermero(e);
+        }
+        for (int area : new int[]{1, esp1, esp2}) {
+            JefeEnfermeria j = new JefeEnfermeria(nombreSimple(rnd, usados, nombres, apellidos), ced++, area);
+            j.setTurno(rnd.nextBoolean());
+            s.registroEnfermero(j);
+        }
+
+        List<Paciente> lista = new ArrayList<>();
+        int[] espPac = {esp1, esp2};
+        for (int i = 0; i < 6; i++) {
+            int ruta = i % 3;
+            Paciente pg = new PacienteGeneral(nombrePaciente(rnd, usados, nombres, apellidos), motivos[rnd.nextInt(motivos.length)]);
+            configurarRuta(pg, ruta);
+            lista.add(pg);
+            Paciente pe = new PacienteEspecialidad(nombrePaciente(rnd, usados, nombres, apellidos), espPac[i % 2]);
+            configurarRuta(pe, ruta);
+            lista.add(pe);
+        }
+        Collections.shuffle(lista, rnd);
+        for (Paciente p : lista) s.registroPaciente(p);
+        return s;
+    }
+    private static String nombreSimple(Random rnd, Set<String> usados, String[] nombres, String[] apellidos) {
+        String nom;
+        do {
+            nom = nombres[rnd.nextInt(nombres.length)] + " " + apellidos[rnd.nextInt(apellidos.length)];
+        } while (!usados.add(nom));
+        return nom;
+    }
+    private static String nombrePaciente(Random rnd, Set<String> usados, String[] nombres, String[] apellidos) {
+        String nom;
+        do {
+            nom = apellidos[rnd.nextInt(apellidos.length)] + " " + apellidos[rnd.nextInt(apellidos.length)] + ", " + nombres[rnd.nextInt(nombres.length)];
+        } while (!usados.add(nom));
+        return nom;
+    }
+    private static void configurarRuta(Paciente p, int ruta) {
+        p.setRequiereTratamiento(ruta != 0);
+        if (ruta != 0) p.setNecesitaMedicamento(ruta == 2);
     }
 }

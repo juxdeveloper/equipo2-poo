@@ -1,5 +1,5 @@
-package personal;
-import pacientes.Paciente;
+package modelo.personal;
+import modelo.pacientes.Paciente;
 /** Enfermero que atiende pacientes de su especialidad, incluida medicina general. */
 public class EnfermeroEspecialista extends Enfermero {
     private final int especialidad;
@@ -11,11 +11,13 @@ public class EnfermeroEspecialista extends Enfermero {
         }
         this.especialidad = especialidad;
     }
+    /** Obtiene la especialidad del enfermero. */
     @Override public int getEspecialidad() { return especialidad; }
     /** Consulta el nombre de la especialidad en el hospital. */
     public String consultarEspecialidad() {
         return getSistema() == null ? "Especialidad " + especialidad : getSistema().nombreEspecialidad(especialidad);
     }
+    /** Verifica compatibilidad de sistema y especialidad con el paciente. */
     @Override protected boolean puedeAtender(Paciente paciente) {
         return paciente != null && getSistema() != null && paciente.getSistema() == getSistema()
                 && paciente.getEspecialidad() == especialidad;
