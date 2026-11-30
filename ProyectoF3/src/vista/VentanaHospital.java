@@ -69,12 +69,12 @@ public final class VentanaHospital extends JFrame {
 
     /** Distribuye cabecera, barra de acciones, bitácora y barra de estado en la ventana. */
     private void construirInterfaz() {
-        JPanel titulos = panel(new GridLayout(2, 1, 0, 4), null, null);
+        JPanel titulos = panel(new BorderLayout(0, 4), null, null);
         titulos.setOpaque(false);
-        titulos.add(etiqueta("Sistema Hospitalario", new Font(Font.SANS_SERIF, Font.BOLD, 20), Color.WHITE));
-        titulos.add(etiqueta("Simulación concurrente de consultas, tratamientos y bitácora", new Font(Font.SANS_SERIF, Font.PLAIN, 13), c("#94A3B8")));
+        titulos.add(etiqueta("Sistema Hospitalario", new Font(Font.SANS_SERIF, Font.BOLD, 20), Color.WHITE), BorderLayout.NORTH);
+        titulos.add(etiqueta("Simulación concurrente de consultas, tratamientos y bitácora", new Font(Font.SANS_SERIF, Font.PLAIN, 13), c("#94A3B8")), BorderLayout.SOUTH);
 
-        JPanel badgeBox = panel(new GridBagLayout(), null, null);
+        JPanel badgeBox = panel(new FlowLayout(FlowLayout.RIGHT, 0, 8), null, null);
         badgeBox.setOpaque(false);
         badgeBox.add(lblHospital);
 
