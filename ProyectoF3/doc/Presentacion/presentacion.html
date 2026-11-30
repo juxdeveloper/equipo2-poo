@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Proyecto Etapa 3 · Simulador de Sistema Hospitalario Autónomo · Equipo 2 · UNAM FI</title>
+<style>
+  :root {
+    --bg-outer: #FFFFFF;
+    --bg-card: #F3F3F3;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #EAECEF;
+    --border-frame: #64E572;
+    --border-soft: #D6DEE6;
+    --ink: #0F172A;
+    --ink-muted: #475569;
+    --ink-soft: #64748B;
+    --teal-dark: #158158;
+    --blue: #058DC7;
+    --green: #50B432;
+    --orange: #ED561B;
+    --amber: #D97706;
+    --cyan: #24CBE5;
+    --mint: #64E572;
+
+    --font-sans: 'Ubuntu', 'Liberation Sans', 'DejaVu Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Ubuntu Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace;
+
+    --radius-frame: 22px;
+    --radius-card: 16px;
+    --radius-sm: 10px;
+    --shadow-frame: 0 18px 45px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(21, 129, 88, 0.08);
+    --shadow-card: 0 6px 20px rgba(15, 23, 42, 0.05);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg-outer);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .app-shell {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(8px, 1.4vw, 18px) clamp(10px, 2vw, 26px);
+    gap: clamp(6px, 1vh, 12px);
+    background:
+      radial-gradient(circle at 8% 12%, rgba(100, 229, 114, 0.14), transparent 36%),
+      radial-gradient(circle at 92% 88%, rgba(5, 141, 199, 0.12), transparent 38%),
+      #FFFFFF;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 40px;
+    padding: 4px 6px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--mint);
+    font-size: clamp(0.72rem, 1vw, 0.85rem);
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pulse-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 0 rgba(80, 180, 50, 0.65);
+    animation: pulseRing 2.2s infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(80, 180, 50, 0.6); }
+    70% { box-shadow: 0 0 0 8px rgba(80, 180, 50, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(80, 180, 50, 0); }
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .section-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(5, 141, 199, 0.09);
+    border: 1px solid rgba(5, 141, 199, 0.28);
+    color: #0369A1;
+    font-family: var(--font-mono);
+    font-size: clamp(0.7rem, 0.95vw, 0.82rem);
+    font-weight: 700;
+  }
+
+  .counter-pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: clamp(0.72rem, 0.95vw, 0.82rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border-soft);
+    background: var(--bg-surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: clamp(0.72rem, 0.95vw, 0.84rem);
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  }
+  .btn-icon:hover {
+    border-color: var(--blue);
+    background: #F0F9FF;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(5, 141, 199, 0.14);
+  }
+  .btn-icon:active { transform: scale(0.97); }
+
+  .deck-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    perspective: 1600px;
+    transform-style: preserve-3d;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-frame);
+    background-color: var(--bg-card);
+    background-image:
+      radial-gradient(rgba(21, 129, 88, 0.075) 1px, transparent 1px),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(243, 243, 243, 0.3) 100%);
+    background-size: 22px 22px, 100% 100%;
+    border: 2px solid var(--border-frame);
+    box-shadow: var(--shadow-frame);
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform-origin: center center;
+    will-change: transform, opacity;
+  }
+
+  .slide::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--teal-dark), var(--blue), var(--green), var(--cyan), var(--orange));
+    opacity: 0.9;
+    z-index: 5;
+  }
+
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 3;
+  }
+  .slide.exiting {
+    visibility: visible;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .deck-stage.dir-next .slide.entering {
+    animation: slideEnterNext 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .deck-stage.dir-next .slide.exiting {
+    animation: slideExitNext 0.44s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  .deck-stage.dir-prev .slide.entering {
+    animation: slideEnterPrev 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .deck-stage.dir-prev .slide.exiting {
+    animation: slideExitPrev 0.44s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  @keyframes slideEnterNext {
+    0% { opacity: 0; transform: translate3d(54px, 0, -40px) rotateY(-4deg) scale(0.965); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0deg) scale(1); }
+  }
+  @keyframes slideExitNext {
+    0% { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0deg) scale(1); }
+    100% { opacity: 0; transform: translate3d(-58px, 0, -45px) rotateY(4.5deg) scale(0.96); }
+  }
+  @keyframes slideEnterPrev {
+    0% { opacity: 0; transform: translate3d(-54px, 0, -40px) rotateY(4deg) scale(0.965); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0deg) scale(1); }
+  }
+  @keyframes slideExitPrev {
+    0% { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0deg) scale(1); }
+    100% { opacity: 0; transform: translate3d(58px, 0, -45px) rotateY(-4.5deg) scale(0.96); }
+  }
+
+  .slide.active .anim {
+    animation: elemIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms + 50ms);
+  }
+  .slide.active .anim-pop {
+    animation: elemPopIn 0.48s cubic-bezier(0.34, 1.35, 0.64, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms + 70ms);
+  }
+  .slide.active .anim-side {
+    animation: elemSideIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms + 50ms);
+  }
+
+  .slide.exiting .anim,
+  .slide.exiting .anim-pop,
+  .slide.exiting .anim-side {
+    animation: elemOut 0.3s cubic-bezier(0.4, 0, 1, 1) both;
+    animation-delay: calc(var(--i, 0) * 14ms);
+  }
+
+  @keyframes elemIn {
+    0% { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.965); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes elemPopIn {
+    0% { opacity: 0; transform: scale(0.88) translate3d(0, 14px, 0); }
+    100% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+  }
+  @keyframes elemSideIn {
+    0% { opacity: 0; transform: translate3d(-24px, 0, 0) scale(0.98); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes elemOut {
+    0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    100% { opacity: 0; transform: translate3d(0, -14px, 0) scale(0.96); }
+  }
+
+  .slide.active .svg-draw {
+    stroke-dasharray: 950;
+    stroke-dashoffset: 950;
+    animation: drawLine 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(var(--i, 1) * 40ms + 70ms);
+  }
+  @keyframes drawLine {
+    to { stroke-dashoffset: 0; }
+  }
+
+  .slide-scroll {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: clamp(14px, 2vw, 28px) clamp(16px, 2.8vw, 40px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 1.3vh, 16px);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(21, 129, 88, 0.35) transparent;
+    z-index: 2;
+  }
+
+  .geo-decor {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.9;
+  }
+  .geo-decor.tr { top: 14px; right: 16px; width: clamp(110px, 14vw, 185px); }
+  .geo-decor.bl { bottom: 10px; left: 14px; width: clamp(90px, 11vw, 150px); }
+
+  .slide-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: clamp(8px, 1.1vh, 14px);
+    border-bottom: 2px solid rgba(21, 129, 88, 0.16);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: clamp(0.72rem, 1vw, 0.85rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--teal-dark);
+    margin-bottom: 4px;
+  }
+
+  .slide-title {
+    margin: 0;
+    font-size: clamp(1.38rem, 2.7vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .slide-subtitle {
+    margin: 4px 0 0;
+    font-size: clamp(0.86rem, 1.2vw, 1.04rem);
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 20px); }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 18px); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 16px); }
+  .grid-asymm { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(12px, 1.6vw, 22px); }
+  .grid-asymm-rev { display: grid; grid-template-columns: 0.88fr 1.12fr; gap: clamp(12px, 1.6vw, 22px); }
+
+  .card {
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius-card);
+    padding: clamp(11px, 1.3vw, 17px);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+  }
+
+  .card.accent-green { border-top: 4px solid var(--green); }
+  .card.accent-blue  { border-top: 4px solid var(--blue); }
+  .card.accent-teal  { border-top: 4px solid var(--teal-dark); }
+  .card.accent-orange{ border-top: 4px solid var(--orange); }
+  .card.accent-cyan  { border-top: 4px solid var(--cyan); }
+  .card.accent-amber { border-top: 4px solid var(--amber); }
+
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: clamp(0.98rem, 1.35vw, 1.18rem);
+    font-weight: 800;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card p, .card li {
+    font-size: clamp(0.8rem, 1.05vw, 0.94rem);
+    line-height: 1.46;
+    color: var(--ink-muted);
+  }
+
+  .clean-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: clamp(0.68rem, 0.85vw, 0.78rem);
+    font-weight: 700;
+  }
+  .badge.green  { background: rgba(80, 180, 50, 0.14); color: #166534; border: 1px solid rgba(80, 180, 50, 0.35); }
+  .badge.blue   { background: rgba(5, 141, 199, 0.12); color: #0369A1; border: 1px solid rgba(5, 141, 199, 0.35); }
+  .badge.orange { background: rgba(237, 86, 27, 0.12); color: #B4380A; border: 1px solid rgba(237, 86, 27, 0.35); }
+  .badge.teal   { background: rgba(21, 129, 88, 0.12); color: var(--teal-dark); border: 1px solid rgba(21, 129, 88, 0.35); }
+  .badge.cyan   { background: rgba(36, 203, 229, 0.15); color: #0E7490; border: 1px solid rgba(36, 203, 229, 0.4); }
+  .badge.dark   { background: #0F172A; color: #FFFFFF; }
+
+  code, .mono {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: rgba(15, 23, 42, 0.06);
+    padding: 1px 5px;
+    border-radius: 5px;
+    color: #0F172A;
+  }
+
+  pre.code-box {
+    margin: 0;
+    padding: clamp(10px, 1.2vw, 15px);
+    border-radius: var(--radius-sm);
+    background: #0F172A;
+    color: #E2E8F0;
+    font-family: var(--font-mono);
+    font-size: clamp(0.7rem, 0.88vw, 0.82rem);
+    line-height: 1.48;
+    overflow-x: auto;
+    border: 1px solid #1E293B;
+  }
+  .kw { color: #38BDF8; font-weight: 700; }
+  .ty { color: #64E572; }
+  .st { color: #FBBF24; }
+  .cm { color: #94A3B8; font-style: italic; }
+
+  .hero-wrap {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.25fr 0.85fr;
+    gap: clamp(16px, 2.5vw, 34px);
+    align-items: center;
+    padding-top: 6px;
+  }
+  .hero-kicker {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1.5px solid var(--mint);
+    font-family: var(--font-mono);
+    font-size: clamp(0.72rem, 0.95vw, 0.85rem);
+    font-weight: 700;
+    color: var(--teal-dark);
+    margin-bottom: 12px;
+  }
+  .hero-title {
+    margin: 0;
+    font-size: clamp(1.85rem, 3.8vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.07;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .hero-title span {
+    background: linear-gradient(90deg, var(--teal-dark), var(--blue));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero-desc {
+    margin: 12px 0 18px;
+    font-size: clamp(0.92rem, 1.3vw, 1.12rem);
+    color: var(--ink-muted);
+    line-height: 1.5;
+    max-width: 62ch;
+  }
+  .meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .team-panel {
+    background: #FFFFFF;
+    border: 2px solid var(--mint);
+    border-radius: var(--radius-card);
+    padding: clamp(14px, 1.8vw, 22px);
+    box-shadow: 0 14px 32px rgba(21, 129, 88, 0.1);
+  }
+  .team-list {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .team-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    font-size: clamp(0.78rem, 1vw, 0.9rem);
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .avatar-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    background: var(--teal-dark);
+    flex-shrink: 0;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi-box {
+    background: #FFFFFF;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+    font-weight: 900;
+    line-height: 1.1;
+  }
+  .kpi-lbl {
+    margin-top: 4px;
+    font-size: clamp(0.7rem, 0.9vw, 0.82rem);
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-soft);
+    background: #FFFFFF;
+  }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(0.74rem, 0.98vw, 0.88rem);
+  }
+  table.data-table th {
+    background: #0F172A;
+    color: #FFFFFF;
+    text-align: left;
+    padding: 9px 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  table.data-table th code {
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+  }
+  table.data-table td {
+    padding: 7px 11px;
+    border-top: 1px solid #E2E8F0;
+    color: var(--ink-muted);
+    vertical-align: top;
+  }
+  table.data-table tr:nth-child(even) td { background: #F8FAFC; }
+
+  .card, .table-wrap, .svg-frame, .swing-mockup, .kpi-row, .grid-2, .grid-3, .grid-asymm, .grid-asymm-rev {
+    flex-shrink: 0;
+  }
+
+  .svg-frame {
+    background: #FFFFFF;
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius-card);
+    padding: clamp(8px, 1vw, 14px);
+    box-shadow: var(--shadow-card);
+    overflow-x: auto;
+  }
+  .svg-frame svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 540px;
+  }
+
+  .swing-mockup {
+    border: 2px solid #94A3B8;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #F1F5F9;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    font-family: var(--font-sans);
+  }
+  .swing-titlebar {
+    background: #E2E8F0;
+    padding: 5px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #334155;
+    border-bottom: 1px solid #CBD5E1;
+  }
+  .swing-dots { display: flex; gap: 5px; }
+  .swing-dots i { width: 9px; height: 9px; border-radius: 50%; display: block; }
+  .swing-menubar {
+    background: #FFFFFF;
+    padding: 4px 12px;
+    font-size: 0.74rem;
+    border-bottom: 1px solid #E2E8F0;
+    color: #0F172A;
+  }
+  .swing-header {
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 10px 14px;
+    border-bottom: 3px solid #2563EB;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .swing-badge {
+    background: #1E293B;
+    border: 1px solid #334155;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    color: #E2E8F0;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .swing-actions {
+    background: #FFFFFF;
+    padding: 8px 14px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #CBD5E1;
+  }
+  .swing-btn {
+    padding: 5px 11px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .swing-btn.primary { background: #2563EB; color: #FFFFFF; border: 1px solid #1D4ED8; }
+  .swing-btn.ok { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+  .swing-log {
+    margin: 10px 12px;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .swing-log-head {
+    background: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 5px 10px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #475569;
+  }
+  .swing-log-body {
+    padding: 8px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.45;
+    color: #0F172A;
+  }
+  .swing-footer {
+    background: #FFFFFF;
+    border-top: 1px solid #CBD5E1;
+    padding: 7px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.72rem;
+    color: #334155;
+  }
+  .swing-bar {
+    flex: 1;
+    height: 15px;
+    background: #E2E8F0;
+    border: 1px solid #CBD5E1;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .swing-bar-fill {
+    width: 100%;
+    height: 100%;
+    background: #2563EB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-size: 0.64rem;
+    font-weight: 800;
+  }
+
+  .bottombar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 2px 4px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .nav-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 42px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border-soft);
+    background: var(--bg-surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .nav-btn.primary {
+    background: var(--teal-dark);
+    border-color: var(--teal-dark);
+    color: #FFFFFF;
+  }
+  .nav-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.12);
+    border-color: var(--blue);
+  }
+  .nav-btn.primary:hover:not(:disabled) {
+    background: #106B49;
+    border-color: #106B49;
+  }
+  .nav-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .progress-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 80px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 7.7%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--teal-dark), var(--blue), var(--mint));
+    transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dots-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .dot-btn {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: #CBD5E1;
+    cursor: pointer;
+    transition: width 0.25s ease, background 0.25s ease;
+  }
+  .dot-btn.active {
+    width: 24px;
+    background: var(--teal-dark);
+  }
+
+  .hint-pill {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  .index-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(4px);
+    z-index: 60;
+    display: flex;
+    justify-content: flex-end;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+  .index-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .index-drawer {
+    width: min(400px, 92vw);
+    height: 100%;
+    background: #FFFFFF;
+    border-left: 3px solid var(--mint);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transform: translateX(100%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto;
+  }
+  .index-overlay.open .index-drawer { transform: translateX(0); }
+  .index-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1.5px solid #E2E8F0;
+    background: #F8FAFC;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .index-item:hover { border-color: var(--blue); background: #F0F9FF; }
+  .index-item.active { border-color: var(--teal-dark); background: rgba(100, 229, 114, 0.16); }
+  .index-num {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 3px 7px;
+    border-radius: 7px;
+    background: var(--ink);
+    color: #FFFFFF;
+  }
+
+  .sim-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--blue);
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .sim-btn:hover { background: var(--blue); color: #FFFFFF; }
+
+  @media (max-width: 960px) {
+    .hero-wrap,
+    .grid-asymm,
+    .grid-asymm-rev,
+    .grid-3,
+    .grid-4 {
+      grid-template-columns: 1fr;
+    }
+    .grid-2 { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hint-pill { display: none; }
+    .section-chip { display: none; }
+  }
+
+  @media (max-width: 540px) {
+    .app-shell { padding: 6px 8px; gap: 6px; }
+    .brand-pill { max-width: 56vw; font-size: 0.65rem; padding: 5px 9px; gap: 6px; }
+    .hide-xs { display: none; }
+    .nav-btn .btn-label { display: none; }
+    .nav-btn { padding: 0 12px; height: 36px; }
+    .slide { border-radius: 16px; }
+    .slide-scroll { padding: 14px 13px; gap: 11px; }
+    .geo-decor { opacity: 0.45; }
+    .dots-bar { gap: 4px; }
+    .dot-btn { width: 6px; height: 6px; }
+    .dot-btn.active { width: 16px; }
+    .swing-header { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-pill">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span><span class="hide-xs">UNAM FI · </span>POO Grupo 7 · Equipo 2</span>
+    </div>
+    <div class="topbar-right">
+      <span class="section-chip" id="sectionChip">Portada</span>
+      <span class="counter-pill" id="slideCounter">01 / 13</span>
+      <button class="btn-icon" id="btnIndex" type="button" aria-label="Abrir índice de diapositivas">
+        <span>☰</span><span>Índice</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="deck-stage dir-next" id="deckStage">
+
+    <!-- ==================== SLIDE 01: PORTADA ==================== -->
+    <section class="slide active" data-index="0" data-section="Portada" data-title="Portada y Equipo 2">
+      <svg class="geo-decor tr" viewBox="0 0 180 120" aria-hidden="true">
+        <circle cx="24" cy="24" r="10" fill="#64E572" opacity="0.55"/>
+        <circle cx="56" cy="24" r="7" fill="#058DC7" opacity="0.55"/>
+        <circle cx="88" cy="24" r="5" fill="#24CBE5" opacity="0.6"/>
+        <circle cx="120" cy="24" r="8" fill="#50B432" opacity="0.5"/>
+        <circle cx="152" cy="24" r="11" fill="#ED561B" opacity="0.45"/>
+        <circle cx="40" cy="54" r="6" fill="#158158" opacity="0.45"/>
+        <circle cx="72" cy="54" r="12" fill="#64E572" opacity="0.4"/>
+        <circle cx="104" cy="54" r="6" fill="#058DC7" opacity="0.5"/>
+        <circle cx="136" cy="54" r="9" fill="#24CBE5" opacity="0.55"/>
+        <circle cx="152" cy="86" r="7" fill="#50B432" opacity="0.45"/>
+        <circle cx="118" cy="86" r="5" fill="#ED561B" opacity="0.4"/>
+      </svg>
+      <div class="slide-scroll">
+        <div class="hero-wrap">
+          <div>
+            <div class="hero-kicker anim" style="--i:0">
+              <span>UNAM · Facultad de Ingeniería</span>
+              <span>•</span>
+              <span>Programación Orientada a Objetos · Grupo 7</span>
+            </div>
+            <h1 class="hero-title anim" style="--i:1">
+              Simulador de <span>Sistema Hospitalario Autónomo</span>
+            </h1>
+            <p class="hero-desc anim" style="--i:2">
+              <strong>Proyecto — Etapa 3:</strong> Evolución integral del simulador mediante modelado <strong>UML</strong>,
+              <strong>Excepciones propias</strong>, persistencia en <strong>Archivos (.txt)</strong>,
+              concurrencia con <strong>Hilos</strong>, patrón <strong>MVC</strong> e interfaz gráfica <strong>Java Swing</strong>.
+            </p>
+            <div class="meta-pills anim" style="--i:3">
+              <span class="badge teal">Profesor: René Adrián Dávila Pérez</span>
+              <span class="badge blue">Semestre 2027-1</span>
+              <span class="badge orange">Entrega: Lunes 30 de noviembre de 2026</span>
+            </div>
+            <div class="kpi-row anim-pop" style="--i:4">
+              <div class="kpi-box">
+                <div class="kpi-val" style="color:var(--teal-dark)">18</div>
+                <div class="kpi-lbl">Clases e interfaces Java</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-val" style="color:var(--blue)">MVC</div>
+                <div class="kpi-lbl">Paquetes desacoplados</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-val" style="color:var(--green)">12</div>
+                <div class="kpi-lbl">Hilos concurrentes</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-val" style="color:var(--orange)">2</div>
+                <div class="kpi-lbl">Excepciones propias</div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="team-panel anim-pop" style="--i:3">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span class="badge green">Equipo 2 · Integrantes</span>
+              <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+                <rect x="2" y="2" width="32" height="32" rx="9" fill="#ECFDF5" stroke="#64E572" stroke-width="2"/>
+                <path d="M15 9h6v6h6v6h-6v6h-6v-6H9v-6h6z" fill="#158158"/>
+              </svg>
+            </div>
+            <ul class="team-list">
+              <li><span class="avatar-num">1</span><span>Cardoso Jaramillo Hanniel</span></li>
+              <li><span class="avatar-num" style="background:var(--blue)">2</span><span>Yescas Ortega Alan</span></li>
+              <li><span class="avatar-num" style="background:var(--green)">3</span><span>López Tagle Yohsel Zoe</span></li>
+              <li><span class="avatar-num" style="background:var(--cyan);color:#0F172A">4</span><span>Anzaldúa Díaz Alexander</span></li>
+              <li><span class="avatar-num" style="background:var(--orange)">5</span><span>Mondragon Zuñiga Luis Ricardo</span></li>
+            </ul>
+            <p style="margin:12px 0 0;font-size:0.78rem;color:var(--ink-soft);">
+              Repositorio <code>ProyectoF3/src/</code> · Modos GUI Swing y <code>--cli</code> verificados.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 02: EVOLUCIÓN DEL PROYECTO ==================== -->
+    <section class="slide" data-index="1" data-section="Contexto" data-title="Evolución Etapas 1–2 → Etapa 3">
+      <div class="slide-scroll">
+        <div class="slide-header anim" style="--i:0">
+          <div>
+            <div class="eyebrow">01 · Evolución del Sistema</div>
+            <h2 class="slide-title">De la Consola Secuencial al Simulador Concurrente MVC</h2>
+            <p class="slide-subtitle">Conservamos el 100% de las reglas de Etapas 1 y 2 e integramos cinco pilares de ingeniería en Etapa 3.</p>
+          </div>
+          <span class="badge teal">Compatibilidad total: GUI + --cli</span>
+        </div>
+
+        <div class="grid-asymm">
+          <div class="card accent-teal anim" style="--i:1">
+            <h3><span class="badge green">Base</span> Funcionalidades Conservadas (Etapas 1–2)</h3>
+            <ul class="clean-list">
+              <li><strong>Catálogo de especialidades:</strong> ID <code>1</code> reservado a <em>Medicina general</em> y especialidades <code>2..99</code> sin duplicados.</li>
+              <li><strong>Cupos estrictos:</strong> Cada <code>Medico</code> atiende hasta <strong>10 pacientes</strong> (pero solo <strong>1 consulta activa</strong> a la vez); cada <code>EnfermeroEspecialista</code> atiende hasta <strong>3 pacientes simultáneos</strong>.</li>
+              <li><strong>Supervisión clínica:</strong> Máximo 2 <code>JefeEnfermeria</code> por área para supervisar turnos, traslados y autorizar medicamentos controlados.</li>
+              <li><strong>Flujo de estados:</strong> <code>EN_ESPERA → EN_CONSULTA → EN_TRATAMIENTO → EN_ALTA</code> con opción a reingreso.</li>
+              <li><strong>Modo consola intacto:</strong> <code>Main --cli</code> conserva el menú completo de operaciones (<code>0–22</code>, <code>H</code>, <code>P</code>, <code>D</code>).</li>
+            </ul>
+          </div>
+
+          <div class="card accent-blue anim" style="--i:2">
+            <h3><span class="badge blue">Etapa 3</span> Los 5 Pilares Incorporados</h3>
+            <div style="display:flex;flex-direction:column;gap:9px;margin-top:6px;">
+              <div style="padding:9px 11px;border-radius:10px;background:#F8FAFC;border-left:4px solid var(--teal-dark);">
+                <strong>1. UML Actualizado:</strong> Clases, visibilidad, multiplicidades, MVC y 3 diagramas de secuencia concurrentes.
+              </div>
+              <div style="padding:9px 11px;border-radius:10px;background:#F8FAFC;border-left:4px solid var(--orange);">
+                <strong>2. Excepciones Propias:</strong> <code>AsignacionHospitalException</code> y <code>SimulacionHospitalException</code> + manejo robusto.
+              </div>
+              <div style="padding:9px 11px;border-radius:10px;background:#F8FAFC;border-left:4px solid var(--green);">
+                <strong>3. Archivos (.txt):</strong> <code>Bitacora</code> cronológica persistente con nombre único por timestamp y cierre seguro.
+              </div>
+              <div style="padding:9px 11px;border-radius:10px;background:#F8FAFC;border-left:4px solid var(--blue);">
+                <strong>4. Hilos y Sincronización:</strong> <code>Coordinador</code> y <code>TareaPaciente</code> con monitores <code>wait/notifyAll</code>.
+              </div>
+              <div style="padding:9px 11px;border-radius:10px;background:#F8FAFC;border-left:4px solid var(--cyan);">
+                <strong>5. MVC + Java Swing:</strong> <code>VentanaHospital</code> y <code>ControladorHospital</code> sin bloquear el EDT.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card accent-green anim-pop" style="--i:3">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <strong>Garantía de diseño:</strong> El <code>Modelo</code> opera como motor autónomo sin importar <code>javax.swing</code>, permitiendo ejecutar la misma lógica desde Swing o desde <code>Main --cli</code>.
+            </div>
+            <span class="badge dark">18 archivos · 0 dependencias externas</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 03: ARQUITECTURA MVC Y PAQUETES ==================== -->
+    <section class="slide" data-index="2" data-section="Arquitectura MVC" data-title="Patrón MVC y Paquetes">
+      <div class="slide-scroll">
+        <div class="slide-header anim" style="--i:0">
+          <div>
+            <div class="eyebrow">02 · Arquitectura y Modularidad</div>
+            <h2 class="slide-title">Patrón Modelo–Vista–Controlador (MVC) y Paquetes</h2>
+            <p class="slide-subtitle">Separación estricta de responsabilidades verificada en <code>ProyectoF3/src/</code>.</p>
+          </div>
+          <span class="badge blue">packages + imports + FQN</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="card accent-teal anim" style="--i:1">
+            <h3><span class="badge teal">M</span> Modelo (<code>modelo.*</code>)</h3>
+            <p>Encapsula reglas del hospital, hilos y archivos en <strong>7 subpaquetes</strong>:</p>
+            <ul class="clean-list">
+              <li><code>modelo.sistema</code>: <code>Sistema</code></li>
+              <li><code>modelo.personal</code>: <code>Medico*</code>, <code>Enfermero*</code>, <code>JefeEnfermeria</code></li>
+              <li><code>modelo.pacientes</code>: <code>Paciente*</code></li>
+              <li><code>modelo.interfaces</code>: <code>AtencionMedica</code></li>
+              <li><code>modelo.excepciones</code>: 2 excepciones propias</li>
+              <li><code>modelo.archivos</code>: <code>Bitacora</code></li>
+              <li><code>modelo.simulacion</code>: <code>SimulacionHospitalaria</code></li>
+            </ul>
+          </div>
+
+          <div class="card accent-blue anim" style="--i:2">
+            <h3><span class="badge blue">C</span> Controlador (<code>controlador</code>)</h3>
+            <p><strong><code>ControladorHospital</code></strong> orquesta toda interacción:</p>
+            <ul class="clean-list">
+              <li>Instancia <code>VentanaHospital</code>, <code>Sistema</code> y <code>SimulacionHospitalaria</code>.</li>
+              <li>Registra listeners (<code>onIniciar</code>, <code>onGenerarBitacora</code>, <code>onNuevaDemo</code>).</li>
+              <li>Implementa <code>SimulacionHospitalaria.Observador</code>.</li>
+              <li>Despacha actualizaciones gráficas exclusivamente al EDT con <code>SwingUtilities.invokeLater(...)</code>.</li>
+              <li>Captura <code>SimulacionHospitalException</code> y muestra diálogos de error/info.</li>
+            </ul>
+          </div>
+
+          <div class="card accent-orange anim" style="--i:3">
+            <h3><span class="badge orange">V</span> Vista (<code>vista</code>)</h3>
+            <p><strong><code>VentanaHospital extends JFrame</code></strong>:</p>
+            <ul class="clean-list">
+              <li>Presenta cabecera, botones, área de eventos no editable y barra de estado/progreso.</li>
+              <li><strong>Cero reglas de negocio:</strong> no conoce <code>Medico</code>, <code>Paciente</code> ni <code>Bitacora</code>.</li>
+              <li>Expone métodos visuales puros: <code>agregarEvento</code>, <code>actualizarEstado</code>, <code>setEstadoControles</code>, <code>mostrarInfo</code> y <code>mostrarError</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid-asymm-rev anim-pop" style="--i:4">
+          <div class="card accent-green">
+            <h3>Punto de Entrada (<code>Main.java</code>) y Uso de FQN</h3>
+            <p><code>Main</code> demuestra el uso explícito de <em>Fully Qualified Name</em> (FQN) para desacoplar el arranque GUI del paquete raíz:</p>
+            <pre class="code-box"><span class="kw">if</span> (args.length &gt; 0 &amp;&amp; <span class="st">"--cli"</span>.equalsIgnoreCase(args[0])) {
+    iniciarCli(); <span class="kw">return</span>;
+}
+javax.swing.SwingUtilities.invokeLater(
+    () -&gt; <span class="kw">new</span> controlador.ControladorHospital()
+);</pre>
+          </div>
+
+          <div class="card accent-cyan">
+            <h3>Reglas de Desacoplamiento Verificadas</h3>
+            <ul class="clean-list">
+              <li><strong>Modelo sin Swing:</strong> <code>modelo.*</code> no importa <code>javax.swing</code> ni <code>java.awt</code>; notifica eventos mediante la interfaz <code>Observador</code>.</li>
+              <li><strong>Bitácora independiente de la GUI:</strong> <code>Bitacora</code> guarda eventos en memoria y archivo <code>.txt</code> aun sin vista.</li>
+              <li><strong>Compilación modular:</strong> <code>javac -d bin $(find src -name "*.java")</code> respetando la jerarquía de paquetes.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 04: JERARQUÍAS Y CLASES ABSTRACTAS ==================== -->
+    <section class="slide" data-index="3" data-section="POO & Jerarquías" data-title="Herencia, Clases Abstractas y Encapsulamiento">
+      <div class="slide-scroll">
+        <div class="slide-header anim" style="--i:0">
+          <div>
+            <div class="eyebrow">03 · Diseño Orientado a Objetos</div>
+            <h2 class="slide-title">Jerarquías de Herencia, Clases Abstractas y Encapsulamiento</h2>
+            <p class="slide-subtitle">Tres jerarquías abstractas, una interfaz compartida y máquina de estados protegida.</p>
+          </div>
+          <span class="badge green">abstract + implements + enum</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="card accent-blue anim" style="--i:1">
+            <h3><span class="badge blue">abstract</span> Jerarquía <code>Medico</code></h3>
+            <p>Implementa <code>AtencionMedica</code>. Cupo máx. <strong>10 pacientes</strong>, atributo <code>enConsulta</code> (máx. 1 a la vez).</p>
+            <ul class="clean-list">
+              <li><strong>Abstractos:</strong> <code>getEspecialidad()</code>, <code>solicitarPaciente()</code>.</li>
+              <li><strong><code>MedicoGeneral</code>:</strong> <code>especialidad = 1</code>, <code>servicio = "Consulta general"</code>.</li>
+              <li><strong><code>MedicoEspecialista</code>:</strong> valida <code>especialidad &gt;= 2</code>; consulta área en <code>Sistema</code>.</li>
+            </ul>
+          </div>
+
+          <div class="card accent-teal anim" style="--i:2">
+            <h3><span class="badge teal">abstract</span> Jerarquía <code>Enfermero</code></h3>
+            <p>Implementa <code>AtencionMedica</code>. Maneja <code>turno</code> (Matutino/Vespertino) y cupo máx. <strong>3 pacientes</strong>.</p>
+            <ul class="clean-list">
+              <li><strong>Abstractos:</strong> <code>getEspecialidad()</code>, <code>puedeAtender(Paciente)</code>.</li>
+              <li><strong><code>EnfermeroEspecialista</code>:</strong> atiende áreas <code>&gt;= 1</code> verificando compatibilidad.</li>
+              <li><strong><code>JefeEnfermeria</code>:</strong> supervisa área, cambia turnos, traslada pacientes y autoriza medicamentos.</li>
+            </ul>
+          </div>
+
+          <div class="card accent-orange anim" style="--i:3">
+            <h3><span class="badge orange">abstract</span> Jerarquía <code>Paciente</code></h3>
+            <p>Controla ciclo de vida mediante <code>enum Estado</code> y banderas de tratamiento/medicamento.</p>
+            <ul class="clean-list">
+              <li><strong>Abstractos:</strong> <code>getEspecialidad()</code>, <code>buscarMedico()</code>.</li>
+              <li><strong><code>PacienteGeneral</code>:</strong> especialidad <code>1</code> y <code>motivoConsulta</code>.</li>
+              <li><strong><code>PacienteEspecialidad</code>:</strong> especialidad <code>&gt;= 2</code> validada en constructor.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid-2 anim-pop" style="--i:4">
+          <div class="card accent-green">
+            <h3>Encapsulamiento e Inmutabilidad Defensiva</h3>
+            <ul class="clean-list">
+              <li>Atributos <code>private</code> con validación estricta en constructores (<code>IllegalArgumentException</code> si <code>cedula &lt; 100000</code> o especialidad inválida).</li>
+              <li>Getters devuelven copias no modificables: <code>List.copyOf(pacientes)</code> y <code>Collections.unmodifiableMap(especialidades)</code>.</li>
+              <li><code>setEstado(...)</code>, <code>setMedico(...)</code> y <code>setEnfermero(...)</code> validan invariantes cruzadas antes de mutar referencias.</li>
+            </ul>
+          </div>
+
+          <div class="card accent-cyan">
+            <h3>Máquina de Estados de <code>Paciente.Estado</code></h3>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;">
+              <span class="badge blue">EN_ESPERA</span>
+              <span>→</span>
+              <span class="badge orange">EN_CONSULTA</span>
+              <span>→</span>
+              <span class="badge teal">EN_TRATAMIENTO</span>
+              <span>→</span>
+              <span class="badge green">EN_ALTA</span>
+            </div>
+            <p style="margin-top:10px;">
+              Si <code>!requiereTratamiento</code>, el paciente pasa directo de <code>EN_CONSULTA</code> a <code>EN_ALTA</code>; si necesita medicamento controlado, requiere autorización previa de <code>JefeEnfermeria</code> para pasar a <code>EN_TRATAMIENTO</code>. Con <code>reingresar()</code> puede volver a <code>EN_ESPERA</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 05: POLIMORFISMO ==================== -->
+    <section class="slide" data-index="4" data-section="Polimorfismo" data-title="Polimorfismo: Sobrescritura y Sobrecarga">
+      <div class="slide-scroll">
+        <div class="slide-header anim" style="--i:0">
+          <div>
+            <div class="eyebrow">04 · Polimorfismo en Java</div>
+            <h2 class="slide-title">Polimorfismo Dinámico (Sobrescritura) y Estático (Sobrecarga)</h2>
+            <p class="slide-subtitle">Contrato común <code>AtencionMedica</code> y despacho múltiple en <code>Sistema.asignarPaciente(...)</code>.</p>
+          </div>
+          <span class="badge cyan">@Override + Overloading</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card accent-blue anim" style="--i:1">
+            <h3><span class="badge blue">Dinámico</span> Sobrescritura vía <code>AtencionMedica</code></h3>
+            <p>Tanto <code>Medico</code> como <code>Enfermero</code> implementan <code>boolean darTratamiento(Paciente)</code> con comportamientos distintos:</p>
+            <ul class="clean-list">
+              <li><strong><code>Medico.darTratamiento(p)</code>:</strong> finaliza la consulta activa y delega al sistema para turnar al paciente a enfermería.</li>
+              <li><strong><code>Enfermero.darTratamiento(p)</code>:</strong> solicita autorización al <code>JefeEnfermeria</code> si hay medicamento controlado, verifica cupo <code>&lt; 3</code> y pasa al paciente a <code>EN_TRATAMIENTO</code>.</li>
+              <li><strong><code>JefeEnfermeria.darTratamiento(p)</code>:</strong> sobrescribe retornando <code>false</code> porque su rol es de supervisión, no atención directa.</li>
+              <li><strong><code>MedicoGeneral</code> vs <code>MedicoEspecialista</code>:</strong> sobrescriben <code>darConsulta(p)</code> exigiendo el subtipo de paciente compatible.</li>
+            </ul>
+          </div>
+
+          <div class="card accent-teal anim" style="--i:2">
+            <h3><span class="badge teal">Estático</span> Sobrecargas en <code>Sistema</code> y <code>Enfermero</code></h3>
+            <p>El método <code>Sistema.asignarPaciente(...)</code> posee <strong>5 sobrecargas</strong> tipadas según la referencia en tiempo de compilación:</p>
+            <pre class="code-box"><span class="cm">// Asignar médico según subtipo de paciente</span>
+<span class="kw">public</span> <span class="ty">Medico</span> asignarPaciente(<span class="ty">PacienteGeneral</span> p)
+<span class="kw">public</span> <span class="ty">Medico</span> asignarPaciente(<span class="ty">PacienteEspecialidad</span> p)
+
+<span class="cm">// Solicitar paciente disponible según subtipo de médico</span>
+<span class="kw">public</span> <span class="ty">Paciente</span> asignarPaciente(<span class="ty">MedicoGeneral</span> m)
+<span class="kw">public</span> <span class="ty">Paciente</span> asignarPaciente(<span class="ty">MedicoEspecialista</span> m)
+
+<span class="cm">// Despachar tratamiento con referencia base Paciente</span>
+<span class="kw">public boolean</span> asignarPaciente(<span class="ty">Paciente</span> p)</pre>
+            <p style="margin-top:8px;">También existe sobrecarga en <code>Enfermero.setTurno(boolean)</code> (registro inicial) vs <code>setTurno(boolean, JefeEnfermeria)</code> (cambio autorizado).</p>
+          </div>
+        </div>
+
+        <div class="card accent-green anim-pop" style="--i:3">
+          <h3>Ejemplo de Invocación Polimórfica en Tiempo de Ejecución</h3>
+          <pre class="code-box"><span class="ty">AtencionMedica</span> atencion = actual.getMedico(); <span class="cm">// Polimorfismo por interfaz</span>
+<span class="kw">if</span> (atencion.darTratamiento(actual)) { ... }   <span class="cm">// Despacho dinámico a Medico/Enfermero</span>
+<span class="kw">for</span> (<span class="ty">Enfermero</span> e : enfermeros) <span class="kw">if</span> (e.darTratamiento(paciente)) <span class="kw">return true</span>; <span class="cm">// JefeEnfermeria retorna false</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 06: DIAGRAMA DE CLASES UML ==================== -->
+    <section class="slide" data-index="5" data-section="UML Clases" data-title="Diagrama de Clases UML y Relaciones MVC">
+      <div class="slide-scroll">
+        <div class="slide-header anim" style="--i:0">
+          <div>
+            <div class="eyebrow">05 · Modelado UML Estructural</div>
+            <h2 class="slide-title">Diagrama de Clases UML (MVC, Herencia, Realización y Multiplicidades)</h2>
+            <p class="slide-subtitle">Coherente 1:1 con los 18 archivos Java en <code>src/</code>: generalización, realización, asociación y dependencia.</p>
+          </div>
+          <span class="badge teal">MVC + Visibilidad + Multiplicidad</span>
+        </div>
+
+        <div class="svg-frame anim-pop" style="--i:1">
+          <svg viewBox="0 0 1180 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de clases UML completo del Sistema Hospitalario Etapa 3">
+            <defs>
+              <marker id="triHollow" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+                <path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.6"/>
+              </marker>
+              <marker id="arrowOpen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+                <path d="M1,1 L11,6 L1,11" fill="none" stroke="#058DC7" stroke-width="1.7"/>
+              </marker>
+              <marker id="diamondFill" viewBox="0 0 16 12" refX="1" refY="6" markerWidth="12" markerHeight="10" orient="auto">
+                <path d="M1,6 L8,1 L15,6 L8,11 z" fill="#158158"/>
+              </marker>
+            </defs>
+
+            <rect x="8" y="8" width="1164" height="118" rx="12" fill="#EFF6FF" stroke="#058DC7" stroke-width="1.5" stroke-dasharray="6,4"/>
+            <text x="20" y="27" font-family="monospace" font-size="12" font-weight="bold" fill="#0369A1">CAPAS VISTA Y CONTROLADOR + ARRANQUE</text>
+
+            <rect x="8" y="138" width="1164" height="414" rx="12" fill="#ECFDF5" stroke="#158158" stroke-width="1.5" stroke-dasharray="6,4"/>
+            <text x="20" y="157" font-family="monospace" font-size="12" font-weight="bold" fill="#158158">CAPA MODELO (modelo.* — Sin dependencias Swing)</text>
+
+            <rect x="24" y="40" width="165" height="68" rx="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.6"/>
+            <rect x="24" y="40" width="165" height="24" rx="8" fill="#0F172A"/>
+            <text x="106" y="56" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF">Main</text>
+            <text x="32" y="80" font-family="monospace" font-size="10.5" fill="#334155">+ main(String[]): void</text>
+            <text x="32" y="96" font-family="monospace" font-size="10.5" fill="#334155">- iniciarCli(): void</text>
+
+            <rect x="245" y="34" width="275" height="80" rx="8" fill="#FFFFFF" stroke="#ED561B" stroke-width="1.8"/>
+            <rect x="245" y="34" width="275" height="24" rx="8" fill="#ED561B"/>
+            <text x="382" y="50" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF">«Vista» VentanaHospital (JFrame)</text>
+            <text x="255" y="74" font-family="monospace" font-size="10" fill="#334155">- btnIniciar, btnBitacora, txtBitacora</text>
+            <text x="255" y="89" font-family="monospace" font-size="10" fill="#334155">+ setEstadoControles(...), agregarEvento()</text>
+            <text x="255" y="104" font-family="monospace" font-size="10" fill="#334155">+ mostrarInfo(), mostrarError()</text>
+
+            <rect x="595" y="34" width="285" height="80" rx="8" fill="#FFFFFF" stroke="#058DC7" stroke-width="1.8"/>
+            <rect x="595" y="34" width="285" height="24" rx="8" fill="#058DC7"/>
+            <text x="737" y="50" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF">«Controlador» ControladorHospital</text>
+            <text x="605" y="74" font-family="monospace" font-size="10" fill="#334155">- sistema: Sistema; - vista: VentanaHospital</text>
+            <text x="605" y="89" font-family="monospace" font-size="10" fill="#334155">- simulacion: SimulacionHospitalaria</text>
+            <text x="605" y="104" font-family="monospace" font-size="10" fill="#334155">- iniciarSimulacion(), generarBitacora()</text>
+
+            <rect x="935" y="34" width="222" height="80" rx="8" fill="#FFF7ED" stroke="#ED561B" stroke-width="1.6"/>
+            <rect x="935" y="34" width="222" height="24" rx="8" fill="#B4380A"/>
+            <text x="1046" y="50" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF">«Exception» Propias</text>
+            <text x="945" y="74" font-family="monospace" font-size="10" fill="#7C2D12">+ AsignacionHospitalException</text>
+            <text x="945" y="90" font-family="monospace" font-size="10" fill="#7C2D12">+ SimulacionHospitalException</text>
+            <text x="945" y="105" font-family="monospace" font-size="9.5" fill="#9A3412">  (extends java.lang.Exception)</text>
+
+            <line class="svg-draw" x1="189" y1="74" x2="245" y2="74" stroke="#058DC7" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrowOpen)" style="--i:1"/>
+            <path class="svg-draw" d="M595,74 L520,74" stroke="#0F172A" stroke-width="1.6" marker-end="url(#arrowOpen)" style="--i:1"/>
+            <text x="556" y="67" text-anchor="middle" font-family="monospace" font-size="10" fill="#0F172A">1</text>
+
+            <rect x="595" y="170" width="295" height="104" rx="8" fill="#FFFFFF" stroke="#158158" stroke-width="1.8"/>
+            <rect x="595" y="170" width="295" height="24" rx="8" fill="#158158"/>
+            <text x="742" y="186" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF">SimulacionHospitalaria</text>
+            <text x="605" y="209" font-family="monospace" font-size="10" fill="#334155">- enEjecucion, finalizada: boolean</text>
+            <text x="605" y="224" font-family="monospace" font-size="10" fill="#334155">+ iniciar(Observador): void</text>
+            <text x="605" y="239" font-family="monospace" font-size="10" fill="#334155">+ generarBitacora(): Path</text>
+            <text x="605" y="255" font-family="monospace" font-size="9.8" fill="#0369A1">«Runnable» Coordinador | TareaPaciente</text>
+
+            <rect x="930" y="170" width="232" height="96" rx="8" fill="#FFFFFF" stroke="#50B432" stroke-width="1.8"/>
+            <rect x="930" y="170" width="232" height="24" rx="8" fill="#50B432"/>
+            <text x="1046" y="186" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF">Bitacora</text>
+            <text x="940" y="209" font-family="monospace" font-size="9.8" fill="#334155">- eventos: List&lt;String&gt;</text>
+            <text x="940" y="224" font-family="monospace" font-size="9.8" fill="#334155">- inicio, fin: LocalDateTime</text>
+            <text x="940" y="239" font-family="monospace" font-size="9.8" fill="#334155">+ iniciar(), registrar(), fin()</text>
+            <text x="940" y="254" font-family="monospace" font-size="9.8" fill="#334155">+ guardarArchivo(List): Path</text>
+
+            <rect x="24" y="170" width="275" height="114" rx="8" fill="#FFFFFF" stroke="#158158" stroke-width="1.8"/>
+            <rect x="24" y="170" width="275" height="24" rx="8" fill="#158158"/>
+            <text x="161" y="186" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF">Sistema</text>
+            <text x="34" y="209" font-family="monospace" font-size="10" fill="#334155">- especialidades: Map&lt;Integer, String&gt;</text>
+            <text x="34" y="224" font-family="monospace" font-size="10" fill="#334155">- medicos, enfermeros, pacientes</text>
+            <text x="34" y="239" font-family="monospace" font-size="10" fill="#334155">+ asignarPaciente(...) [5 sobrecargas]</text>
+            <text x="34" y="254" font-family="monospace" font-size="10" fill="#334155">+ asignarMedicoValidado() throws</text>
+            <text x="34" y="269" font-family="monospace" font-size="10" fill="#334155">+ asignarEnfermeroValidado() throws</text>
+
+            <rect x="345" y="170" width="205" height="68" rx="8" fill="#F0F9FF" stroke="#058DC7" stroke-width="1.8"/>
+            <rect x="345" y="170" width="205" height="24" rx="8" fill="#058DC7"/>
+            <text x="447" y="186" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF">«interface» AtencionMedica</text>
+            <text x="355" y="216" font-family="monospace" font-size="10.5" fill="#0F172A">+ darTratamiento(Paciente):</text>
+            <text x="365" y="230" font-family="monospace" font-size="10.5" fill="#0F172A">boolean</text>
+
+            <rect x="24" y="325" width="255" height="94" rx="8" fill="#FFFFFF" stroke="#058DC7" stroke-width="1.8"/>
+            <rect x="24" y="325" width="255" height="24" rx="8" fill="#0369A1"/>
+            <text x="151" y="341" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-style="italic" font-weight="bold" fill="#FFFFFF">«abstract» Medico</text>
+            <text x="34" y="365" font-family="monospace" font-size="10" fill="#334155">- cedula: int; - enConsulta: Paciente</text>
+            <text x="34" y="380" font-family="monospace" font-size="10" fill="#334155">- pacientes: List&lt;Paciente&gt; (0..10)</text>
+            <text x="34" y="395" font-family="monospace" font-size="10" fill="#334155">+ darConsulta(), finalizarConsulta()</text>
+            <text x="34" y="410" font-family="monospace" font-size="10" fill="#334155">+ getEspecialidad() [abstract]</text>
+
+            <rect x="24" y="458" width="122" height="58" rx="7" fill="#FFFFFF" stroke="#058DC7" stroke-width="1.5"/>
+            <text x="85" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#0369A1">MedicoGeneral</text>
+            <text x="32" y="495" font-family="monospace" font-size="9.5" fill="#475569">esp = 1</text>
+            <text x="32" y="508" font-family="monospace" font-size="9.5" fill="#475569">+ darConsulta()</text>
+
+            <rect x="157" y="458" width="132" height="58" rx="7" fill="#FFFFFF" stroke="#058DC7" stroke-width="1.5"/>
+            <text x="223" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#0369A1">MedicoEspecialista</text>
+            <text x="165" y="495" font-family="monospace" font-size="9.5" fill="#475569">- especialidad &gt;= 2</text>
+            <text x="165" y="508" font-family="monospace" font-size="9.5" fill="#475569">+ darConsulta()</text>
+
+            <rect x="335" y="325" width="275" height="94" rx="8" fill="#FFFFFF" stroke="#158158" stroke-width="1.8"/>
+            <rect x="335" y="325" width="275" height="24" rx="8" fill="#158158"/>
+            <text x="472" y="341" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-style="italic" font-weight="bold" fill="#FFFFFF">«abstract» Enfermero</text>
+            <text x="345" y="365" font-family="monospace" font-size="10" fill="#334155">- turno: boolean; - pacientes (0..3)</text>
+            <text x="345" y="380" font-family="monospace" font-size="10" fill="#334155">+ darTratamiento(), liberarPaciente()</text>
+            <text x="345" y="395" font-family="monospace" font-size="10" fill="#334155">+ setTurno(boolean [, Jefe])</text>
+            <text x="345" y="410" font-family="monospace" font-size="10" fill="#334155"># puedeAtender(Paciente) [abstract]</text>
+
+            <rect x="325" y="458" width="142" height="58" rx="7" fill="#FFFFFF" stroke="#158158" stroke-width="1.5"/>
+            <text x="396" y="478" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#158158">EnfermeroEspecialista</text>
+            <text x="333" y="495" font-family="monospace" font-size="9.5" fill="#475569">- especialidad &gt;= 1</text>
+            <text x="333" y="508" font-family="monospace" font-size="9.5" fill="#475569"># puedeAtender()</text>
+
+            <rect x="478" y="458" width="154" height="58" rx="7" fill="#FFFFFF" stroke="#158158" stroke-width="1.5"/>
+            <text x="555" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#158158">JefeEnfermeria</text>
+            <text x="486" y="495" font-family="monospace" font-size="9.3" fill="#475569">+ autorizarMedicamentos()</text>
+            <text x="486" y="508" font-family="monospace" font-size="9.3" fill="#475569">+ cambiarTurno()</text>
+
+            <rect x="745" y="325" width="320" height="94" rx="8" fill="#FFFFFF" stroke="#ED561B" stroke-width="1.8"/>
+            <rect x="745" y="325" width="320" height="24" rx="8" fill="#ED561B"/>
+            <text x="905" y="341" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-style="italic" font-weight="bold" fill="#FFFFFF">«abstract» Paciente</text>
+            <text x="755" y="365" font-family="monospace" font-size="10" fill="#334155">- estado: Estado (EN_ESPERA..EN_ALTA)</text>
+            <text x="755" y="380" font-family="monospace" font-size="10" fill="#334155">- requiereTratamiento, necesitaMedicamento</text>
+            <text x="755" y="395" font-family="monospace" font-size="10" fill="#334155">+ solicitarConsulta(), darAlta(), reingresar()</text>
+            <text x="755" y="410" font-family="monospace" font-size="10" fill="#334155"># buscarMedico() [abstract]</text>
+
+            <rect x="745" y="458" width="150" height="58" rx="7" fill="#FFFFFF" stroke="#ED561B" stroke-width="1.5"/>
+            <text x="820" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#B4380A">PacienteGeneral</text>
+            <text x="753" y="495" font-family="monospace" font-size="9.5" fill="#475569">- motivoConsulta</text>
+            <text x="753" y="508" font-family="monospace" font-size="9.5" fill="#475569">esp = 1</text>
+
+            <rect x="910" y="458" width="155" height="58" rx="7" fill="#FFFFFF" stroke="#ED561B" stroke-width="1.5"/>
+            <text x="987" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#B4380A">PacienteEspecialidad</text>
+            <text x="918" y="495" font-family="monospace" font-size="9.5" fill="#475569">- especialidad &gt;= 2</text>
+            <text x="918" y="508" font-family="monospace" font-size="9.5" fill="#475569">+ consultarEspecialidad()</text>
+
+            <line class="svg-draw" x1="737" y1="114" x2="737" y2="170" stroke="#0F172A" stroke-width="1.6" marker-end="url(#arrowOpen)" style="--i:2"/>
+            <line class="svg-draw" x1="595" y1="100" x2="299" y2="180" stroke="#058DC7" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrowOpen)" style="--i:2"/>
+            <line class="svg-draw" x1="890" y1="215" x2="935" y2="215" stroke="#158158" stroke-width="1.8" marker-start="url(#diamondFill)" style="--i:2"/>
+            <text x="922" y="207" font-family="monospace" font-size="10" fill="#0F172A">1</text>
+            <path class="svg-draw" d="M595,256 L299,256" stroke="#0F172A" stroke-width="1.5" marker-end="url(#arrowOpen)" style="--i:2"/>
+            <text x="580" y="250" font-family="monospace" font-size="10" fill="#0F172A">1</text>
+            <path d="M210,325 L380,238" stroke="#058DC7" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#triHollow)"/>
+            <path d="M460,325 L460,238" stroke="#058DC7" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#triHollow)"/>
+            <line x1="85" y1="458" x2="85" y2="419" stroke="#0F172A" stroke-width="1.5" marker-end="url(#triHollow)"/>
+            <line x1="223" y1="458" x2="223" y2="419" stroke="#0F172A" stroke-width="1.5" marker-end="url(#triHollow)"/>
+            <line x1="396" y1="458" x2="396" y2="419" stroke="#0F172A" stroke-width="1.5" marker-end="url(#triHollow)"/>
+            <line x1="555" y1="458" x2="555" y2="419" stroke="#0F172A" stroke-width="1.5" marker-end="url(#triHollow)"/>
+            <line x1="820" y1="458" x2="820" y2="419" stroke="#0F172A" stroke-width="1.5" marker-end="url(#triHollow)"/>
+            <line x1="987" y1="458" x2="987" y2="419" stroke="#0F172A" stroke-width="1.5" marker-end="url(#triHollow)"/>
+            <line x1="115" y1="284" x2="115" y2="325" stroke="#158158" stroke-width="1.6" marker-start="url(#diamondFill)"/>
+            <text x="122" y="315" font-family="monospace" font-size="10" fill="#0F172A">0..*</text>
+            <line x1="610" y1="372" x2="745" y2="372" stroke="#64748B" stroke-width="1.4" stroke-dasharray="4,3"/>
+            <text x="677" y="365" text-anchor="middle" font-family="monospace" font-size="10" fill="#0F172A">0..10 / 0..3</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 07: EXCEPCIONES PROPIAS ==================== -->
+    <section class="slide" data-index="6" data-section="Excepciones" data-title="Excepciones Propias y 6 Casos de Error">
+      <div class="slide-scroll">
+        <div class="slide-header anim" style="--i:0">
+          <div>
+            <div class="eyebrow">06 · Manejo Robusto de Errores</div>
+            <h2 class="slide-title">Excepciones Propias y Cobertura de los 6 Casos del PDF</h2>
+            <p class="slide-subtitle">Uso integral de <code>try</code>, <code>catch</code>, <code>finally</code>, <code>throw</code> y <code>throws</code> sin finalizaciones inesperadas.</p>
+          </div>
+          <span class="badge orange">2 Excepciones Checked</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card accent-orange anim" style="--i:1;padding:12px 16px;">
+            <h3><code>AsignacionHospitalException</code></h3>
+            <p style="margin:4px 0 8px;"><strong>Justificación:</strong> Modela violaciones de dominio clínico al asignar médicos, enfermeros o supervisores (especialidad incompatible, cupo lleno o falta de jefe).</p>
+            <pre class="code-box" style="padding:8px 12px;"><span class="kw">public class</span> <span class="ty">AsignacionHospitalException</span> <span class="kw">extends</span> Exception {
+    <span class="kw">private static final long</span> serialVersionUID = 1L;
+    <span class="kw">public</span> AsignacionHospitalException(String msg) { <span class="kw">super</span>(msg); }
+}</pre>
+          </div>
+
+          <div class="card accent-blue anim" style="--i:2;padding:12px 16px;">
+            <h3><code>SimulacionHospitalException</code></h3>
+            <p style="margin:4px 0 8px;"><strong>Justificación:</strong> Controla errores de ciclo de vida de la simulación (doble ejecución, bitácora prematura o fallo de E/S en disco).</p>
+            <pre class="code-box" style="padding:8px 12px;"><span class="kw">public class</span> <span class="ty">SimulacionHospitalException</span> <span class="kw">extends</span> Exception {
+    <span class="kw">private static final long</span> serialVersionUID = 1L;
+    <span class="kw">public</span> SimulacionHospitalException(String msg) { <span class="kw">super</span>(msg); }
+}</pre>
+          </div>
+        </div>
+
+        <div class="table-wrap anim-pop" style="--i:3">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Situación Crítica (PDF)</th>
+                <th>Dónde se detecta (<code>throw</code> / <code>throws</code>)</th>
+                <th>Excepción y Recuperación (<code>try/catch/finally</code>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1</strong></td>
+                <td>Especialidad incompatible médico/enfermero</td>
+                <td><code>Sistema.asignarMedicoValidado</code> / <code>asignarEnfermeroValidado</code></td>
+                <td><code>AsignacionHospitalException</code> → capturada en <code>TareaPaciente</code>, notificada a GUI sin abortar hilos.</td>
+              </tr>
+              <tr>
+                <td><strong>2</strong></td>
+                <td>Superar cupo (10 médicos / 3 enfermeros)</td>
+                <td><code>Sistema.asignarMedicoValidado</code> (&gt;=10) / <code>asignarEnfermeroValidado</code> (&gt;=3)</td>
+                <td><code>AsignacionHospitalException</code> + espera coordinada con <code>wait()</code> antes de asignar.</td>
+              </tr>
+              <tr>
+                <td><strong>3</strong></td>
+                <td>Iniciar simulación con otra en ejecución</td>
+                <td><code>SimulacionHospitalaria.iniciar(...)</code></td>
+                <td><code>SimulacionHospitalException</code> → capturada en <code>ControladorHospital</code> → <code>JOptionPane</code> error.</td>
+              </tr>
+              <tr>
+                <td><strong>4</strong></td>
+                <td>Generar bitácora antes de finalizar</td>
+                <td><code>SimulacionHospitalaria.generarBitacora()</code> &amp; <code>Bitacora.guardarArchivo()</code></td>
+                <td><code>SimulacionHospitalException</code> → mensaje claro al usuario; botón deshabilitado por diseño.</td>
+              </tr>
+              <tr>
+                <td><strong>5</strong></td>
+                <td>Error creando/escribiendo archivo <code>.txt</code></td>
+                <td><code>Bitacora.guardarArchivo()</code> envuelve <code>IOException</code></td>
+                <td><code>SimulacionHospitalException</code> + bloque <code>finally</code> registra fallo en bitácora en memoria.</td>
+              </tr>
+              <tr>
+                <td><strong>6</strong></td>
+                <td>Interrupción durante ejecución de hilos</td>
+                <td><code>Coordinador.run()</code> &amp; <code>TareaPaciente.run()</code></td>
+                <td><code>catch (InterruptedException)</code> restaura <code>interrupt()</code>, libera consulta/paciente y notifica.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 08: CONCURRENCIA E HILOS ==================== -->
+    <section class="slide" data-index="7" data-section="Concurrencia" data-title="Hilos, Monitores y Sincronización">
+      <div class="slide-scroll">
+        <div class="slide-header anim" style="--i:0">
+          <div>
+            <div class="eyebrow">07 · Programación Concurrente</div>
+            <h2 class="slide-title">Concurrencia con <code>Runnable</code>, Monitores y Exclusión Mutua</h2>
+            <p class="slide-subtitle">Arquitectura multi-hilo en <code>SimulacionHospitalaria</code> con coordinación segura y GUI no bloqueante.</p>
+          </div>
+          <span class="badge blue">synchronized · wait() · notifyAll() · join()</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="card accent-blue anim" style="--i:1">
+            <h3><span class="badge blue">1</span> Hilos <code>Coordinador</code> y <code>TareaPaciente</code></h3>
+            <ul class="clean-list">
+              <li>Implementan <code>Runnable</code> (favorece composición sobre herencia de <code>Thread</code>).</li>
+              <li><code>Coordinador</code> registra personal/supervisión, lanza 1 hilo por paciente (<code>Paciente-&lt;Nombre&gt;</code>) y espera con <code>t.join()</code>.</li>
+              <li>Simula tiempos reales: consulta (<code>700–1399 ms</code>) y tratamiento (<code>900–1799 ms</code>).</li>
+            </ul>
+          </div>
+
+          <div class="card accent-teal anim" style="--i:2">
+            <h3><span class="badge teal">2</span> Monitores y Exclusión Mutua</h3>
+            <ul class="clean-list">
+              <li><strong>Monitor <code>lockEstado</code>:</strong> protege <code>enEjecucion</code>, <code>finalizada</code>, <code>atendidos</code> y <code>total</code>.</li>
+              <li><strong>Monitor <code>synchronized (m)</code>:</strong> garantiza <strong>1 sola consulta a la vez</strong> por médico mediante <code>while (m.getEnConsulta() != null) m.wait()</code>.</li>
+              <li><strong>Monitor <code>synchronized (sistema)</code>:</strong> controla cupos de médicos (10) y enfermeros (3) despertando hilos al liberar con <code>notifyAll()</code>.</li>
+            </ul>
+          </div>
+
+          <div class="card accent-orange anim" style="--i:3">
+            <h3><span class="badge orange">3</span> Reglas Clínicas Garantizadas</h3>
+            <ul class="clean-list">
+              <li><strong>No simultaneidad consulta/tratamiento:</strong> <code>m.finalizarConsulta(p)</code> termina antes de solicitar enfermero.</li>
+              <li><strong>Múltiples enfermeros en paralelo:</strong> distintos enfermeros (y hasta 3 pacientes por enfermero) atienden concurrentemente.</li>
+              <li><strong>Cierre exacto:</strong> solo al terminar todos los <code>join()</code> se marca <code>finalizada = true</code> y se llama <code>alFinalizar()</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card accent-green anim-pop" style="--i:4">
+          <h3>Fragmento Crítico: Exclusión Consulta → Liberación de Cupos en <code>TareaPaciente</code></h3>
+          <pre class="code-box"><span class="kw">synchronized</span> (m) {
+    <span class="kw">while</span> (m.getEnConsulta() != <span class="kw">null</span>) { m.wait(); } <span class="cm">// 1 consulta simultánea por médico</span>
+    m.darConsulta(p);
+    Thread.sleep(700 + rnd.nextInt(700));
+    m.finalizarConsulta(p); <span class="cm">// libera consulta y ejecuta m.notifyAll()</span>
+}
+<span class="cm">// Solo tras finalizar consulta inicia autorización de JefeEnfermeria y tratamiento con cupo &lt; 3</span>
+p.darAlta(); <span class="kw">synchronized</span> (sistema) { sistema.notifyAll(); } <span class="cm">// despierta pacientes en espera</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 09: DIAGRAMA DE SECUENCIA CONCURRENTE ==================== -->
+    <section class="slide" data-index="8" data-section="UML Secuencia" data-title="Diagrama de Secuencia Concurrente (3 Escenarios)">
+      <div class="slide-scroll">
+        <div class="slide-header anim" style="--i:0">
+          <div>
+            <div class="eyebrow">08 · Modelado UML Dinámico</div>
+            <h2 class="slide-title">Diagramas de Secuencia Concurrentes (Inicio, Atención y Bitácora)</h2>
+            <p class="slide-subtitle">Representación UML con fragmentos combinados <code>par</code>, <code>alt</code> y <code>opt</code> coherentes con el código Java.</p>
+          </div>
+          <span class="badge cyan">3 Escenarios del PDF</span>
+        </div>
+
+        <div class="svg-frame anim-pop" style="--i:1">
+          <svg viewBox="0 0 1160 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de secuencia UML para inicio, consulta/tratamiento concurrente y generación de bitácora">
+            <defs>
+              <marker id="seqArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                <path d="M0,1 L9,5 L0,9 z" fill="#0F172A"/>
+              </marker>
+              <marker id="seqRet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                <path d="M0,1 L9,5 L0,9" fill="none" stroke="#158158" stroke-width="1.6"/>
+              </marker>
+            </defs>
+
+            <g font-family="sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle">
+              <rect x="20" y="14" width="115" height="36" rx="7" fill="#0F172A"/><text x="77" y="36" fill="#FFFFFF">Usuario / GUI</text>
+              <rect x="175" y="14" width="145" height="36" rx="7" fill="#058DC7"/><text x="247" y="36" fill="#FFFFFF">ControladorHospital</text>
+              <rect x="355" y="14" width="155" height="36" rx="7" fill="#158158"/><text x="432" y="36" fill="#FFFFFF">Simulacion / Coord.</text>
+              <rect x="545" y="14" width="145" height="36" rx="7" fill="#ED561B"/><text x="617" y="36" fill="#FFFFFF">TareaPaciente (x12)</text>
+              <rect x="725" y="14" width="135" height="36" rx="7" fill="#0369A1"/><text x="792" y="36" fill="#FFFFFF">Medico / Enfermero</text>
+              <rect x="895" y="14" width="115" height="36" rx="7" fill="#D97706"/><text x="952" y="36" fill="#FFFFFF">JefeEnfermeria</text>
+              <rect x="1035" y="14" width="110" height="36" rx="7" fill="#50B432"/><text x="1090" y="36" fill="#FFFFFF">Bitacora (.txt)</text>
+            </g>
+
+            <g stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,4">
+              <line x1="77" y1="50" x2="77" y2="505"/>
+              <line x1="247" y1="50" x2="247" y2="505"/>
+              <line x1="432" y1="50" x2="432" y2="505"/>
+              <line x1="617" y1="50" x2="617" y2="505"/>
+              <line x1="792" y1="50" x2="792" y2="505"/>
+              <line x1="952" y1="50" x2="952" y2="505"/>
+              <line x1="1090" y1="50" x2="1090" y2="505"/>
+            </g>
+
+            <rect x="14" y="64" width="1132" height="96" rx="8" fill="rgba(5,141,199,0.06)" stroke="#058DC7" stroke-width="1.3"/>
+            <rect x="14" y="64" width="210" height="20" rx="5" fill="#058DC7"/>
+            <text x="22" y="78" font-family="monospace" font-size="10.5" font-weight="bold" fill="#FFFFFF">ESCENARIO 1: Inicio</text>
+
+            <line class="svg-draw" x1="77" y1="98" x2="247" y2="98" stroke="#0F172A" stroke-width="1.6" marker-end="url(#seqArrow)" style="--i:1"/>
+            <text x="162" y="92" text-anchor="middle" font-family="monospace" font-size="10" fill="#0F172A">clic Iniciar simulación</text>
+
+            <line class="svg-draw" x1="247" y1="118" x2="432" y2="118" stroke="#0F172A" stroke-width="1.6" marker-end="url(#seqArrow)" style="--i:1"/>
+            <text x="339" y="112" text-anchor="middle" font-family="monospace" font-size="10" fill="#0F172A">iniciar(Observador)</text>
+
+            <line class="svg-draw" x1="432" y1="138" x2="1090" y2="138" stroke="#158158" stroke-width="1.4" marker-end="url(#seqArrow)" style="--i:2"/>
+            <text x="760" y="132" text-anchor="middle" font-family="monospace" font-size="10" fill="#158158">bitacora.iniciar() + start() hilo Coordinador</text>
+
+            <rect x="14" y="170" width="1132" height="236" rx="8" fill="rgba(237,86,27,0.05)" stroke="#ED561B" stroke-width="1.4"/>
+            <rect x="14" y="170" width="290" height="20" rx="5" fill="#ED561B"/>
+            <text x="22" y="184" font-family="monospace" font-size="10.5" font-weight="bold" fill="#FFFFFF">par [x12 pacientes] · ESCENARIO 2</text>
+
+            <line class="svg-draw" x1="432" y1="204" x2="617" y2="204" stroke="#0F172A" stroke-width="1.6" marker-end="url(#seqArrow)" style="--i:2"/>
+            <text x="524" y="198" text-anchor="middle" font-family="monospace" font-size="10" fill="#0F172A">new Thread(TareaPaciente).start()</text>
+
+            <line class="svg-draw" x1="617" y1="226" x2="792" y2="226" stroke="#0369A1" stroke-width="1.6" marker-end="url(#seqArrow)" style="--i:2"/>
+            <text x="704" y="220" text-anchor="middle" font-family="monospace" font-size="10" fill="#0369A1">synchronized(m): darConsulta(p)</text>
+
+            <line class="svg-draw" x1="792" y1="248" x2="617" y2="248" stroke="#158158" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#seqRet)" style="--i:3"/>
+            <text x="704" y="242" text-anchor="middle" font-family="monospace" font-size="10" fill="#158158">sleep() → finalizarConsulta(p) + notifyAll()</text>
+
+            <rect x="520" y="260" width="600" height="106" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+            <rect x="520" y="260" width="185" height="18" rx="4" fill="#334155"/>
+            <text x="528" y="273" font-family="monospace" font-size="9.5" font-weight="bold" fill="#FFFFFF">alt [requiereTratamiento]</text>
+
+            <line class="svg-draw" x1="617" y1="292" x2="952" y2="292" stroke="#D97706" stroke-width="1.5" marker-end="url(#seqArrow)" style="--i:3"/>
+            <text x="785" y="286" text-anchor="middle" font-family="monospace" font-size="10" fill="#B45309">opt [necesitaMedicamento]: autorizarMedicamentos(p)</text>
+
+            <line class="svg-draw" x1="617" y1="318" x2="792" y2="318" stroke="#158158" stroke-width="1.6" marker-end="url(#seqArrow)" style="--i:3"/>
+            <text x="704" y="312" text-anchor="middle" font-family="monospace" font-size="10" fill="#158158">asignarEnfermeroValidado(p, enf) (cupo &lt; 3)</text>
+
+            <line class="svg-draw" x1="617" y1="348" x2="1090" y2="348" stroke="#50B432" stroke-width="1.4" marker-end="url(#seqArrow)" style="--i:4"/>
+            <text x="850" y="342" text-anchor="middle" font-family="monospace" font-size="10" fill="#166534">p.darAlta() + sistema.notifyAll() + registrarEvento() → alProgreso()</text>
+
+            <line class="svg-draw" x1="617" y1="392" x2="432" y2="392" stroke="#0F172A" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#seqRet)" style="--i:4"/>
+            <text x="524" y="386" text-anchor="middle" font-family="monospace" font-size="10" fill="#0F172A">t.join() finalizado → alFinalizar()</text>
+
+            <rect x="14" y="416" width="1132" height="86" rx="8" fill="rgba(80,180,50,0.08)" stroke="#50B432" stroke-width="1.4"/>
+            <rect x="14" y="416" width="265" height="20" rx="5" fill="#50B432"/>
+            <text x="22" y="430" font-family="monospace" font-size="10.5" font-weight="bold" fill="#FFFFFF">ESCENARIO 3: Generar Bitácora</text>
+
+            <line class="svg-draw" x1="77" y1="452" x2="247" y2="452" stroke="#0F172A" stroke-width="1.6" marker-end="url(#seqArrow)" style="--i:4"/>
+            <text x="162" y="446" text-anchor="middle" font-family="monospace" font-size="10" fill="#0F172A">clic Generar bitácora</text>
+
+            <line class="svg-draw" x1="247" y1="470" x2="1090" y2="470" stroke="#166534" stroke-width="1.6" marker-end="url(#seqArrow)" style="--i:5"/>
+            <text x="668" y="464" text-anchor="middle" font-family="monospace" font-size="10" fill="#166534">simulacion.generarBitacora() → guardarArchivo() → Files.writeString(.txt)</text>
+
+            <line class="svg-draw" x1="247" y1="490" x2="77" y2="490" stroke="#058DC7" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#seqRet)" style="--i:5"/>
+            <text x="162" y="484" text-anchor="middle" font-family="monospace" font-size="10" fill="#0369A1">mostrarInfo(ruta)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: ARCHIVOS Y BITÁCORA ==================== -->
+    <section class="slide" data-index="9" data-section="Persistencia" data-title="Persistencia en Archivos (Bitacora.java)">
+      <div class="slide-scroll">
+        <div class="slide-header anim" style="--i:0">
+          <div>
+            <div class="eyebrow">09 · Archivos y Persistencia</div>
+            <h2 class="slide-title">Registro Cronológico y Generación Segura de Bitácora (<code>.txt</code>)</h2>
+            <p class="slide-subtitle">Implementada en <code>modelo.archivos.Bitacora</code> cumpliendo las 8 especificaciones de archivo.</p>
+          </div>
+          <span class="badge green">test/bitacoras/*.txt</span>
+        </div>
+
+        <div class="grid-asymm">
+          <div class="card accent-green anim" style="--i:1">
+            <h3>Características Garantizadas por <code>Bitacora.java</code></h3>
+            <ul class="clean-list">
+              <li><strong>Extensión y ruta única:</strong> <code>test/bitacoras/bitacora_yyyyMMdd_HHmmss_SSS.txt</code> (distingue cada simulación por milisegundo).</li>
+              <li><strong>Validación previa:</strong> si <code>inicio == null || fin == null</code> o la simulación sigue corriendo, lanza <code>SimulacionHospitalException</code>.</li>
+              <li><strong>Orden cronológico thread-safe:</strong> <code>registrar(String)</code> es <code>synchronized</code> y prefija marca <code>[HH:mm:ss]</code> en una lista protegida.</li>
+              <li><strong>Trazabilidad completa:</strong> identifica pacientes, médicos, enfermeros, turnos, inicio/fin de consultas y tratamientos, más resumen final.</li>
+              <li><strong>Cierre seguro y manejo de I/O:</strong> usa <code>Files.createDirectories(...)</code> y <code>Files.writeString(...)</code> (cierre automático garantizado) con <code>try / catch (IOException) / finally</code>.</li>
+            </ul>
+          </div>
+
+          <div class="card accent-teal anim" style="--i:2">
+            <h3>Salida Real del Archivo Generado</h3>
+            <pre class="code-box">=== BITACORA DE SIMULACION HOSPITALARIA ===
+Inicio: 2026-11-29 02:58:14
+Fin:    2026-11-29 02:58:19
+
+--- Acontecimientos (orden cronológico) ---
+[02:58:14] Inicio de simulación en Hospital Central #418 | Médicos: 4 | Enfermeros: 7 | Pacientes: 12
+[02:58:14] Supervisión de Elena Ruiz en Cardiología: 1 enfermero(s) asignado(s).
+[02:58:14] Consulta iniciada: López Díaz, Ana con Carlos Soto (Medicina general).
+[02:58:15] Consulta finalizada: López Díaz, Ana con Carlos Soto.
+[02:58:15] Medicamento autorizado por Elena Ruiz para ...
+[02:58:15] Tratamiento iniciado: ... (turno Vespertino).
+[02:58:17] Tratamiento finalizado y alta: ...
+[02:58:19] Resumen de simulación: 12 de 12 paciente(s) atendido(s).
+
+--- Resumen de pacientes atendidos (12) ---
+ * López Díaz, Ana | Medicina general | EN_ALTA</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11: INTERFAZ JAVA SWING ==================== -->
+    <section class="slide" data-index="10" data-section="Java Swing" data-title="Interfaz Gráfica VentanaHospital">
+      <div class="slide-scroll">
+        <div class="slide-header anim" style="--i:0">
+          <div>
+            <div class="eyebrow">10 · Interfaz Gráfica de Usuario (GUI)</div>
+            <h2 class="slide-title">Diseño y Ciclo de Controles en <code>VentanaHospital.java</code></h2>
+            <p class="slide-subtitle">Construida con Java Swing cumpliendo todos los componentes del Cuadro 1 y reglas de estado.</p>
+          </div>
+          <span class="badge blue">EDT · JFrame · JProgressBar · JOptionPane</span>
+        </div>
+
+        <div class="grid-asymm">
+          <div class="swing-mockup anim-pop" style="--i:1">
+            <div class="swing-titlebar">
+              <span>Simulador de Sistema Hospitalario</span>
+              <div class="swing-dots">
+                <i style="background:#F59E0B"></i><i style="background:#10B981"></i><i style="background:#EF4444"></i>
+              </div>
+            </div>
+            <div class="swing-menubar"><strong>Demo</strong> ▸ Precargar nueva demo aleatoria</div>
+            <div class="swing-header">
+              <div>
+                <div style="font-weight:800;font-size:1rem;">Sistema Hospitalario</div>
+                <div style="font-size:0.74rem;color:#94A3B8;">Simulación concurrente de consultas, tratamientos y bitácora</div>
+              </div>
+              <div class="swing-badge">Hospital Universitario #312 · 12 pacientes</div>
+            </div>
+            <div class="swing-actions">
+              <span class="swing-btn primary">Iniciar simulación</span>
+              <span class="swing-btn ok">Generar bitácora</span>
+            </div>
+            <div class="swing-log">
+              <div class="swing-log-head">Registro cronológico de acontecimientos (txtBitacora.setEditable(false))</div>
+              <div class="swing-log-body">
+                [03:01:10] Inicio de simulación en Hospital Universitario #312 | Médicos: 4 | Enfermeros: 7 | Pacientes: 12<br>
+                [03:01:10] Consulta iniciada: García Pérez, Sofía con Mateo Cano (Medicina general).<br>
+                [03:01:11] Consulta finalizada: García Pérez, Sofía con Mateo Cano.<br>
+                [03:01:11] Medicamento autorizado por Lucía Herrera para García Pérez, Sofía.<br>
+                [03:01:11] Tratamiento iniciado: García Pérez, Sofía con Diego Méndez (Matutino).<br>
+                [03:01:13] Resumen de simulación: 12 de 12 paciente(s) atendido(s).
+              </div>
+            </div>
+            <div class="swing-footer">
+              <strong>Simulación finalizada</strong>
+              <div class="swing-bar"><div class="swing-bar-fill">100%</div></div>
+              <strong>12/12 pacientes</strong>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card accent-blue anim" style="--i:2">
+              <h3>Estados Obligatorios de Botones</h3>
+              <div class="table-wrap" style="margin-top:6px;">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Estado</th><th>Iniciar</th><th>Bitácora</th><th>Demo</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>Al iniciar / Nueva demo</strong></td><td><span class="badge green">ON</span></td><td><span class="badge orange">OFF</span></td><td><span class="badge green">ON</span></td></tr>
+                    <tr><td><strong>Durante ejecución</strong></td><td><span class="badge orange">OFF</span></td><td><span class="badge orange">OFF</span></td><td><span class="badge orange">OFF</span></td></tr>
+                    <tr><td><strong>Al finalizar (12/12)</strong></td><td><span class="badge green">ON</span></td><td><span class="badge green">ON</span></td><td><span class="badge green">ON</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card accent-teal anim" style="--i:3">
+              <h3>Componentes Swing Utilizados</h3>
+              <p><code>JFrame</code>, <code>JPanel</code>, <code>JButton</code>, <code>JTextArea</code> (no editable + autoscroll), <code>JScrollPane</code>, <code>JLabel</code>, <code>JProgressBar</code>, <code>JOptionPane</code> (info y error) y <code>JMenuBar</code>/<code>JMenuItem</code>.</p>
+              <p style="margin-top:6px;">Todas las actualizaciones desde los hilos trabajadores entran al <strong>Event Dispatch Thread</strong> vía <code>SwingUtilities.invokeLater(...)</code>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12: DEMOSTRACIÓN Y RESULTADOS ==================== -->
+    <section class="slide" data-index="11" data-section="Resultados" data-title="Demostración y Escenario de 12 Pacientes">
+      <div class="slide-scroll">
+        <div class="slide-header anim" style="--i:0">
+          <div>
+            <div class="eyebrow">11 · Validación y Resultados</div>
+            <h2 class="slide-title">Demostración Concurrente de 12 Pacientes y Modos de Ejecución</h2>
+            <p class="slide-subtitle">Generado con <code>Sistema.cargarDemoAleatoria()</code> para cubrir las 3 rutas clínicas en paralelo.</p>
+          </div>
+          <button class="sim-btn" id="btnReplayDemo" type="button">↻ Simular flujo en vivo</button>
+        </div>
+
+        <div class="kpi-row anim" style="--i:1">
+          <div class="kpi-box">
+            <div class="kpi-val" style="color:var(--blue)">4</div>
+            <div class="kpi-lbl">Médicos (2 Gen + 2 Esp)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" style="color:var(--teal-dark)">4</div>
+            <div class="kpi-lbl">Enfermeros Especialistas</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" style="color:var(--green)">3</div>
+            <div class="kpi-lbl">Jefes de Enfermería</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" style="color:var(--orange)" id="demoCount">12 / 12</div>
+            <div class="kpi-lbl">Pacientes atendidos (3 rutas)</div>
+          </div>
+        </div>
+
+        <div class="grid-3 anim" style="--i:2">
+          <div class="card accent-green">
+            <h3><span class="badge green">Ruta 0 (4 pac.)</span> Alta Directa</h3>
+            <p><code>requiereTratamiento = false</code>. Finaliza consulta médica y pasa directo de <code>EN_CONSULTA</code> a <code>EN_ALTA</code> liberando médico.</p>
+          </div>
+          <div class="card accent-blue">
+            <h3><span class="badge blue">Ruta 1 (4 pac.)</span> Tratamiento Estándar</h3>
+            <p><code>requiereTratamiento = true</code>, sin medicamento controlado. Espera enfermero compatible (cupo <code>&lt; 3</code>) → <code>EN_TRATAMIENTO → EN_ALTA</code>.</p>
+          </div>
+          <div class="card accent-orange">
+            <h3><span class="badge orange">Ruta 2 (4 pac.)</span> Medicamento Controlado</h3>
+            <p><code>necesitaMedicamento = true</code>. Requiere firma previa de <code>JefeEnfermeria.autorizarMedicamentos(p)</code> antes de iniciar tratamiento.</p>
+          </div>
+        </div>
+
+        <div class="card accent-teal anim-pop" style="--i:3">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong id="demoStatusText">Estado verificado: 12/12 pacientes en EN_ALTA · Bitácora lista para exportar</strong>
+            <span class="badge dark">GUI: java -cp bin Main | CLI: java -cp bin Main --cli</span>
+          </div>
+          <div style="width:100%;height:14px;background:#E2E8F0;border-radius:999px;overflow:hidden;">
+            <div id="demoBarFill" style="width:100%;height:100%;background:linear-gradient(90deg,var(--teal-dark),var(--blue),var(--mint));transition:width 0.35s ease;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 13: EQUIPO, ROLES Y CIERRE ==================== -->
+    <section class="slide" data-index="12" data-section="Equipo y Cierre" data-title="Equipo 2, Roles y Preguntas">
+      <svg class="geo-decor bl" viewBox="0 0 160 110" aria-hidden="true">
+        <circle cx="22" cy="84" r="11" fill="#64E572" opacity="0.55"/>
+        <circle cx="52" cy="84" r="7" fill="#058DC7" opacity="0.5"/>
+        <circle cx="82" cy="84" r="9" fill="#50B432" opacity="0.45"/>
+        <circle cx="36" cy="54" r="6" fill="#ED561B" opacity="0.45"/>
+        <circle cx="68" cy="54" r="10" fill="#24CBE5" opacity="0.45"/>
+      </svg>
+      <div class="slide-scroll">
+        <div class="slide-header anim" style="--i:0">
+          <div>
+            <div class="eyebrow">12 · Trabajo Colaborativo y Evaluación</div>
+            <h2 class="slide-title">Equipo 2, Roles de Entrega y Sesión de Preguntas</h2>
+            <p class="slide-subtitle">UNAM · Facultad de Ingeniería · Programación Orientada a Objetos · Grupo 7 · 30 de noviembre de 2026.</p>
+          </div>
+          <span class="badge green">Proyecto Etapa 3 Completo</span>
+        </div>
+
+        <div class="table-wrap anim" style="--i:1">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Integrante (Equipo 2)</th>
+                <th>Responsabilidad en Etapa 3</th>
+                <th>Entregables Clave</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td><strong>Cardoso Jaramillo Hanniel</strong></td><td><span class="badge blue">Desarrollador</span></td><td>Implementación Java (<code>modelo.*</code>, MVC, hilos, Swing, <code>--cli</code>) y pruebas</td></tr>
+              <tr><td>2</td><td><strong>Yescas Ortega Alan</strong></td><td><span class="badge teal">Modelador</span></td><td>Diagramas UML de Clases (MVC) y 3 Diagramas de Secuencia concurrentes</td></tr>
+              <tr><td>3</td><td><strong>López Tagle Yohsel Zoe</strong></td><td><span class="badge green">Escritor</span></td><td>Reporte técnico LaTeX, justificación de excepciones, hilos y MVC</td></tr>
+              <tr><td>4</td><td><strong>Anzaldúa Díaz Alexander</strong></td><td><span class="badge cyan">Editor</span></td><td>Integración visual del reporte, capturas GUI/bitácora y documentación</td></tr>
+              <tr><td>5</td><td><strong>Mondragon Zuñiga Luis Ricardo</strong></td><td><span class="badge orange">Ponente</span></td><td>Presentación presencial, explicación de jerarquías, interfaces y polimorfismo</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2 anim-pop" style="--i:2">
+          <div class="card accent-teal">
+            <h3>Resumen de Cumplimiento Etapa 3</h3>
+            <ul class="clean-list">
+              <li>18 archivos Java compilando limpio en estructura de paquetes (<code>ProyectoF3/src/</code>).</li>
+              <li>2 excepciones propias + cobertura de los 6 escenarios de fallo del PDF.</li>
+              <li>Simulación concurrente libre de condiciones de carrera + bitácoras <code>.txt</code> verificadas.</li>
+            </ul>
+          </div>
+          <div class="card accent-blue" style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;">
+            <h3>¡Muchas gracias por su atención!</h3>
+            <p style="margin:4px 0 10px;">Quedamos atentos para la demostración en vivo (Swing &amp; <code>--cli</code>) y sus preguntas.</p>
+            <span class="badge dark">Equipo 2 · POO Grupo 7 · UNAM FI</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bottombar">
+    <div class="nav-group">
+      <button class="nav-btn" id="btnPrev" type="button" aria-label="Diapositiva anterior">
+        <span>‹</span><span class="btn-label">Anterior</span>
+      </button>
+      <button class="nav-btn primary" id="btnNext" type="button" aria-label="Siguiente diapositiva">
+        <span class="btn-label">Siguiente</span><span>›</span>
+      </button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="dots-bar" id="dotsBar" aria-label="Navegación rápida por diapositiva"></div>
+    </div>
+
+    <div class="hint-pill">← → ↑ ↓ Espacio · Swipe ↔ ↕</div>
+  </footer>
+</div>
+
+<div class="index-overlay" id="indexOverlay" aria-hidden="true">
+  <div class="index-drawer" role="dialog" aria-label="Índice de diapositivas">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <strong style="font-size:1.05rem;">Índice de la Presentación</strong>
+      <button class="btn-icon" id="btnCloseIndex" type="button">✕ Cerrar</button>
+    </div>
+    <div id="indexList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('deckStage');
+  const slides = Array.from(stage.querySelectorAll('.slide'));
+  const total = slides.length;
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const counterEl = document.getElementById('slideCounter');
+  const sectionEl = document.getElementById('sectionChip');
+  const progressFill = document.getElementById('progressFill');
+  const dotsBar = document.getElementById('dotsBar');
+  const indexOverlay = document.getElementById('indexOverlay');
+  const indexList = document.getElementById('indexList');
+  const btnIndex = document.getElementById('btnIndex');
+  const btnCloseIndex = document.getElementById('btnCloseIndex');
+
+  let current = 0;
+  const exitTimers = new WeakMap();
+
+  slides.forEach((s, idx) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'dot-btn' + (idx === 0 ? ' active' : '');
+    dot.setAttribute('aria-label', `Ir a diapositiva ${idx + 1}`);
+    dot.addEventListener('click', () => goTo(idx));
+    dotsBar.appendChild(dot);
+
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'index-item' + (idx === 0 ? ' active' : '');
+    const num = String(idx + 1).padStart(2, '0');
+    item.innerHTML = `<span class="index-num">${num}</span><span>${s.dataset.title || s.dataset.section || 'Diapositiva ' + num}</span>`;
+    item.addEventListener('click', () => {
+      closeIndex();
+      goTo(idx);
+    });
+    indexList.appendChild(item);
+  });
+
+  const dots = Array.from(dotsBar.querySelectorAll('.dot-btn'));
+  const indexItems = Array.from(indexList.querySelectorAll('.index-item'));
+
+  function updateChrome(idx) {
+    const num = String(idx + 1).padStart(2, '0');
+    const tot = String(total).padStart(2, '0');
+    counterEl.textContent = `${num} / ${tot}`;
+    sectionEl.textContent = slides[idx].dataset.section || '';
+    progressFill.style.width = `${((idx + 1) / total) * 100}%`;
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === total - 1;
+    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    indexItems.forEach((it, i) => it.classList.toggle('active', i === idx));
+  }
+
+  function clearExitTimer(slide) {
+    const t = exitTimers.get(slide);
+    if (t) {
+      clearTimeout(t);
+      exitTimers.delete(slide);
+    }
+  }
+
+  function goTo(targetIdx) {
+    if (targetIdx < 0 || targetIdx >= total || targetIdx === current) return;
+
+    const dir = targetIdx > current ? 'dir-next' : 'dir-prev';
+    stage.classList.remove('dir-next', 'dir-prev');
+    stage.classList.add(dir);
+
+    slides.forEach((s, i) => {
+      if (i !== current && i !== targetIdx) {
+        clearExitTimer(s);
+        s.classList.remove('active', 'entering', 'exiting');
+      }
+    });
+
+    const prevSlide = slides[current];
+    const nextSlide = slides[targetIdx];
+
+    clearExitTimer(prevSlide);
+    prevSlide.classList.remove('active', 'entering');
+    void prevSlide.offsetWidth;
+    prevSlide.classList.add('exiting');
+
+    const timer = setTimeout(() => {
+      prevSlide.classList.remove('exiting');
+      exitTimers.delete(prevSlide);
+    }, 460);
+    exitTimers.set(prevSlide, timer);
+
+    clearExitTimer(nextSlide);
+    nextSlide.classList.remove('exiting');
+    const scroller = nextSlide.querySelector('.slide-scroll');
+    if (scroller) scroller.scrollTop = 0;
+    void nextSlide.offsetWidth;
+    nextSlide.classList.add('active', 'entering');
+
+    const enterTimer = setTimeout(() => {
+      nextSlide.classList.remove('entering');
+    }, 620);
+    exitTimers.set(nextSlide, enterTimer);
+
+    current = targetIdx;
+    updateChrome(current);
+  }
+
+  function next() { goTo(current + 1); }
+  function prev() { goTo(current - 1); }
+
+  btnNext.addEventListener('click', next);
+  btnPrev.addEventListener('click', prev);
+
+  function openIndex() {
+    indexOverlay.classList.add('open');
+    indexOverlay.setAttribute('aria-hidden', 'false');
+  }
+  function closeIndex() {
+    indexOverlay.classList.remove('open');
+    indexOverlay.setAttribute('aria-hidden', 'true');
+  }
+  btnIndex.addEventListener('click', openIndex);
+  btnCloseIndex.addEventListener('click', closeIndex);
+  indexOverlay.addEventListener('click', (e) => {
+    if (e.target === indexOverlay) closeIndex();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeIndex(); return; }
+    if (indexOverlay.classList.contains('open')) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) {
+      e.preventDefault(); next();
+    } else if (e.key === ' ') {
+      if (e.target && ['BUTTON', 'A'].includes(e.target.tagName)) return;
+      e.preventDefault(); next();
+    } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) {
+      e.preventDefault(); prev();
+    } else if (e.key === 'Home') {
+      e.preventDefault(); goTo(0);
+    } else if (e.key === 'End') {
+      e.preventDefault(); goTo(total - 1);
+    }
+  });
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchScrollTop = 0;
+  let touchScrollEl = null;
+
+  stage.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchScrollEl = slides[current].querySelector('.slide-scroll');
+    touchScrollTop = touchScrollEl ? touchScrollEl.scrollTop : 0;
+  }, { passive: true });
+
+  stage.addEventListener('touchend', (e) => {
+    if (e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    const absX = Math.abs(dx);
+    const absY = Math.abs(dy);
+
+    if (absX > 42 && absX > absY * 1.15) {
+      if (dx < 0) next(); else prev();
+      return;
+    }
+
+    if (absY > 48 && absY > absX * 1.15) {
+      if (!touchScrollEl) {
+        if (dy < 0) next(); else prev();
+        return;
+      }
+      const maxScroll = touchScrollEl.scrollHeight - touchScrollEl.clientHeight;
+      const hasOverflow = maxScroll > 6;
+      if (!hasOverflow) {
+        if (dy < 0) next(); else prev();
+      } else if (dy < 0 && touchScrollTop >= maxScroll - 6) {
+        next();
+      } else if (dy > 0 && touchScrollTop <= 6) {
+        prev();
+      }
+    }
+  }, { passive: true });
+
+  let lastWheelTs = 0;
+  stage.addEventListener('wheel', (e) => {
+    if (indexOverlay.classList.contains('open')) return;
+    const now = Date.now();
+    if (now - lastWheelTs < 480) return;
+
+    const absX = Math.abs(e.deltaX);
+    const absY = Math.abs(e.deltaY);
+    if (absX > absY && absX > 24) {
+      lastWheelTs = now;
+      if (e.deltaX > 0) next(); else prev();
+      return;
+    }
+
+    if (absY > 28) {
+      const scroller = slides[current].querySelector('.slide-scroll');
+      if (!scroller) {
+        lastWheelTs = now;
+        if (e.deltaY > 0) next(); else prev();
+        return;
+      }
+      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+      const atTop = scroller.scrollTop <= 3;
+      const atBottom = scroller.scrollTop >= maxScroll - 3;
+      if (maxScroll <= 4 || (e.deltaY > 0 && atBottom) || (e.deltaY < 0 && atTop)) {
+        lastWheelTs = now;
+        if (e.deltaY > 0) next(); else prev();
+      }
+    }
+  }, { passive: true });
+
+  const btnReplayDemo = document.getElementById('btnReplayDemo');
+  const demoCount = document.getElementById('demoCount');
+  const demoBarFill = document.getElementById('demoBarFill');
+  const demoStatusText = document.getElementById('demoStatusText');
+  let demoInterval = null;
+
+  if (btnReplayDemo) {
+    btnReplayDemo.addEventListener('click', () => {
+      if (demoInterval) clearInterval(demoInterval);
+      let atendidos = 0;
+      demoCount.textContent = '0 / 12';
+      demoBarFill.style.width = '0%';
+      demoStatusText.textContent = 'En ejecución: 12 hilos TareaPaciente activos en paralelo...';
+      demoInterval = setInterval(() => {
+        atendidos++;
+        demoCount.textContent = `${atendidos} / 12`;
+        demoBarFill.style.width = `${Math.round((atendidos / 12) * 100)}%`;
+        if (atendidos >= 12) {
+          clearInterval(demoInterval);
+          demoInterval = null;
+          demoStatusText.textContent = 'Simulación finalizada: 12/12 pacientes en EN_ALTA · Bitácora habilitada';
+        }
+      }, 170);
+    });
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const reqSlide = parseInt(params.get('slide') || (window.location.hash || '').replace(/\D+/g, ''), 10);
+  if (!Number.isNaN(reqSlide) && reqSlide >= 1 && reqSlide <= total && reqSlide - 1 !== 0) {
+    slides[0].classList.remove('active');
+    current = reqSlide - 1;
+    slides[current].classList.add('active');
+  }
+  updateChrome(current);
+})();
+</script>
+</body>
+</html>
