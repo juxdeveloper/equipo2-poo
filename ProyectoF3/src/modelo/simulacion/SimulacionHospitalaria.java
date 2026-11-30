@@ -262,6 +262,62 @@ public class SimulacionHospitalaria {
         return mejor;
     }
 
+    /**
+     * Ejecuta entre una y dos validaciones deliberadamente inválidas al azar durante la corrida
+     * para evidenciar el manejo real de excepciones personalizadas en la bitácora sin detener la simulación.
+     *
+     * @param pacientes lista de pacientes participantes en la simulación actual
+     */
+    private void demostrarExcepcionesAleatorias(List<Paciente> pacientes) {
+        int cantidad = 1 + rnd.nextInt(2);
+        List<Integer> triggers = new ArrayList<>(Arrays.asList(0, 1, 2));
+        Collections.shuffle(triggers, rnd);
+        int mostradas = 0;
+        for (int trigger : triggers) {
+            if (mostradas >= cantidad) {
+                break;
+            }
+            try {
+                if (trigger == 0) {
+                    Paciente elegido = null;
+                    Medico incompatible = null;
+                    for (Paciente p : pacientes) {
+                        for (Medico m : sistema.getMedicos()) {
+                            if (m.getEspecialidad() != p.getEspecialidad()) {
+                                elegido = p;
+                                incompatible = m;
+                                break;
+                            }
+                        }
+                        if (elegido != null) {
+                            break;
+                        }
+                    }
+                    if (elegido != null) {
+                        sistema.asignarMedicoValidado(elegido, incompatible);
+                    }
+                } else if (trigger == 1) {
+                    Paciente elegido = pacientes.isEmpty() ? null : pacientes.get(rnd.nextInt(pacientes.size()));
+                    Enfermero jefe = null;
+                    for (Enfermero e : sistema.getEnfermeros()) {
+                        if (e instanceof JefeEnfermeria) {
+                            jefe = e;
+                            break;
+                        }
+                    }
+                    if (elegido != null && jefe != null) {
+                        sistema.asignarEnfermeroValidado(elegido, jefe);
+                    }
+                } else {
+                    generarBitacora();
+                }
+            } catch (AsignacionHospitalException | SimulacionHospitalException ex) {
+                registrarEvento("EXCEPCIÓN (" + ex.getClass().getSimpleName() + "): " + ex.getMessage());
+                mostradas++;
+            }
+        }
+    }
+
     /** Orquesta el arranque, supervisión, espera de hilos y cierre de la simulación. */
     private final class Coordinador implements Runnable {
         /** Instantánea de pacientes que participarán en la corrida actual. */
@@ -314,6 +370,7 @@ public class SimulacionHospitalaria {
                 hilos.add(t);
                 t.start();
             }
+            demostrarExcepcionesAleatorias(pacientes);
             for (Thread t : hilos) {
                 try {
                     t.join();

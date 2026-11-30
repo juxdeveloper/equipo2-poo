@@ -167,7 +167,7 @@ Las Figuras~\ref{fig:umlmvccontrol}--\ref{fig:umlexcepciones} muestran las 11 vi
 
 \needspace{4\baselineskip}
 \subsection{Manejo de excepciones propias y organización de paquetes}
-En \texttt{modelo.\allowbreak excepciones} se definieron dos excepciones verificadas: \texttt{Asignacion\allowbreak Hospital\allowbreak Exception} (especialidad incompatible, trato directo por jefatura o sobrecupo $>10$/$>3$) y \texttt{Simulacion\allowbreak Hospital\allowbreak Exception} (doble inicio, bitácora prematura o error \texttt{IOException}). Se cubren con \texttt{try}, \texttt{catch}, \texttt{finally}, \texttt{throw} y \texttt{throws}, usando \texttt{package}, \texttt{import} y nombres completamente calificados entre capas.
+En \texttt{modelo.\allowbreak excepciones} se definieron dos excepciones verificadas: \texttt{Asignacion\allowbreak Hospital\allowbreak Exception} (especialidad incompatible, trato directo por jefatura o sobrecupo $>10$/$>3$) y \texttt{Simulacion\allowbreak Hospital\allowbreak Exception} (doble inicio, bitácora prematura o error \texttt{IOException}). Se cubren con \texttt{try}, \texttt{catch}, \texttt{finally}, \texttt{throw} y \texttt{throws}, usando \texttt{package}, \texttt{import} y nombres completamente calificados entre capas. Además, cada ejecución de la simulación provoca y registra aleatoriamente entre una y dos excepciones personalizadas sin interrumpir la atención de los pacientes.
 
 \needspace{4\baselineskip}
 \subsection{Concurrencia, sincronización y persistencia de bitácoras}
